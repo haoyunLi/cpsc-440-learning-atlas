@@ -69,22 +69,36 @@ function addSolutionSteps(card) {
   if (!steps.length || !tail) return () => {};
   const controls = document.createElement('div');
   controls.className = 'solution-nav';
-  controls.innerHTML = '<div class="study-actions"><button type="button" class="secondary" data-solution="mode" aria-pressed="false">一步一步看</button><button type="button" class="secondary" data-solution="previous" hidden>上一步</button><button type="button" data-solution="next" hidden>下一步</button></div><p class="solution-step-status status" aria-live="polite"></p>';
+  controls.innerHTML = '<p class="solution-step-status status" aria-live="polite"></p><button type="button" class="secondary" data-solution="mode" aria-pressed="false">一步一步看</button>';
   $('summary', solution).after(controls);
-  const mode = $('[data-solution="mode"]', controls), previous = $('[data-solution="previous"]', controls), next = $('[data-solution="next"]', controls);
+  const pagination = document.createElement('nav');
+  pagination.className = 'solution-pagination';
+  pagination.setAttribute('aria-label', '解题步骤');
+  pagination.innerHTML = '<button type="button" class="secondary" data-solution="previous">上一步</button><button type="button" data-solution="next">下一步</button>';
+  $('.solution-steps', solution).after(pagination);
+  const mode = $('[data-solution="mode"]', controls), previous = $('[data-solution="previous"]', pagination), next = $('[data-solution="next"]', pagination);
+  steps.forEach(step => $('h4', step).setAttribute('tabindex', '-1'));
   let current = 0, guided = false;
   function render() {
     steps.forEach((step, i) => { step.hidden = guided && i !== current; step.value = i + 1; });
     tail.hidden = guided && current < steps.length - 1;
-    previous.hidden = next.hidden = !guided;
+    pagination.hidden = !guided;
     previous.disabled = current === 0; next.disabled = current === steps.length - 1;
     mode.textContent = guided ? '显示完整过程' : '一步一步看';
     mode.setAttribute('aria-pressed', String(guided));
-    $('.solution-step-status', controls).textContent = guided ? `第 ${current + 1} / ${steps.length} 步 · ${$('h4', steps[current]).textContent}${current === steps.length - 1 ? '。下面可继续核对结论、误区与 R。' : '。先用自己的话解释，再进入下一步。'}` : '';
+    $('.solution-step-status', controls).textContent = guided ? `第 ${current + 1} / ${steps.length} 步` : `共 ${steps.length} 步`;
   }
   mode.onclick = () => { guided = !guided; current = 0; render(); };
-  previous.onclick = () => { current = Math.max(0, current - 1); render(); };
-  next.onclick = () => { current = Math.min(steps.length - 1, current + 1); render(); };
+  function move(delta) {
+    current = Math.max(0, Math.min(steps.length - 1, current + delta));
+    render();
+    const heading = $('h4', steps[current]);
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: 'nearest', behavior: 'instant'});
+  }
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  render();
   return () => { guided = false; current = 0; render(); };
 }
 

@@ -4,7 +4,7 @@ import { mountSearch } from './search.mjs?v=query-location-1';
 import { mountLatinDesigner } from './latin.mjs';
 import { boxplotAnalysis, drawBoxplot, boxplotRCode } from './boxplot.mjs';
 import { mountCLT } from './clt.mjs';
-import { mountBinomial, chapterProbabilityLabel as binomialProbabilityLabel, binomialTailSummary as summarizeBinomialTail } from './binomial.mjs';
+import { mountBinomial, chapterProbabilityLabel as binomialProbabilityLabel, binomialTailSummary as summarizeBinomialTail } from './binomial.mjs?v=mobile-axis-1';
 import { mountFactorial } from './factorial.mjs?v=simple-effect-arrows-1';
 import { mountPaired } from './paired.mjs?v=readout-1';
 import { mountAnova } from './anova.mjs?v=point-trace-1';

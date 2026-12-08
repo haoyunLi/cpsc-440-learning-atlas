@@ -253,3 +253,20 @@ Design workflow adapted from **unslop** by Damir Sokolovsky
 ([@heydamir](https://x.com/heydamir)), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [Original skill](https://heydamir.design/unslop).
+
+### Laboratory and solution refinement
+
+Laboratory controls share ruled groups, 24px spacing and a single-column mobile
+layout. Selects use 16px text; action buttons keep 44px targets. Preset and reset
+buttons use quiet neutral borders so plots and active choices carry the accent.
+Captions use a short left rule to separate interpretation from controls and
+numerical readouts. Regression labels increase at narrow widths.
+
+Method-choice experiments use full-width mobile view selectors and separated
+figure, metric and derivation groups. Worked solutions put a concise step count
+beside the reading-mode switch and previous/next controls below the current
+step. Paging focuses the new step heading and brings it into view. Complete
+solutions remain available without JavaScript and in print. Chapter anchor
+navigation is immediate so long-distance jumps do not animate past lessons.
+At 360px and below, solution formula panels use a 14px base size to keep long
+expressions within the available reading width.

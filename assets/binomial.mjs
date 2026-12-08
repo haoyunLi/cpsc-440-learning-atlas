@@ -86,7 +86,7 @@ if (x <= n) {
 }
 
 export function binomialGeometry(result) {
-  const left = 82, right = 690, top = 44, bottom = 270;
+  const left = 112, right = 690, top = 44, bottom = 270;
   const maximum = Math.max(...result.pmf) * 1.12;
   const x = j => left + (j + .5) / (result.n + 1) * (right - left);
   const y = probability => bottom - probability / maximum * (bottom - top);

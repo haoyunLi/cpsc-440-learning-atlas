@@ -333,3 +333,155 @@ footer span { line-height: 1.7; }
   .typeset-equation { font-size: 15px; }
 }
 .sep-line { transition: none; }
+
+/* Experiments: keep controls, evidence and interpretation in distinct groups. */
+html { scroll-behavior: auto; }
+.lab > h2 { font-size: 28px; margin-bottom: 16px; }
+.lab > .intro { margin-bottom: 32px; }
+.lab :is(.controls, .binom-controls, .anov-controls, .reg-controls, .fact-controls, .pair-controls),
+.wbench-controls {
+  gap: 24px 32px;
+  margin-block: 24px;
+  padding-block: 24px;
+  border-block: 1px solid var(--line);
+}
+.lab :is(.controls, .binom-controls, .anov-controls, .reg-controls, .fact-controls, .pair-controls) label,
+.wbench-controls label { font-size: 15px; font-weight: 500; line-height: 1.7; }
+.lab :is(.controls, .binom-controls, .anov-controls, .reg-controls, .fact-controls) output {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.lab input[type=range], .method-case input[type=range] { min-height: 44px; }
+.lab :is(input[type=number], select), .wbench-controls :is(input, select, textarea) {
+  font-size: 16px;
+  border-radius: var(--control-radius);
+}
+.lab :is(.lab-actions, .binom-actions, .reg-actions, .reg-presets, .fact-actions), .wbench-actions {
+  gap: 12px;
+  margin-block: 24px;
+  align-items: stretch;
+}
+.lab button, .wbench button, .solution-nav button, .solution-pagination button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.6;
+}
+.lab button.secondary, .wbench button.secondary {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.lab button.secondary:hover, .wbench button.secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab button[aria-pressed=true]:not([data-reg-position]),
+.wbench button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+.lab :is(.readout, .binom-readout, .anov-readout, .pair-readout, .fact-readout, .reg-result),
+.wbench-result {
+  margin-block: 24px;
+  padding: 20px;
+  border-radius: 8px;
+  line-height: 1.8;
+}
+.lab figure, .wbench-plots figure { margin: 32px 0; }
+.lab figcaption, .wbench-plots figcaption {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin-block: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--line);
+}
+.lab :is(.fact-legend, .reg-legend) { gap: 8px 24px; margin-block: 24px 12px; }
+.lab :is(.caption, .binom-note, .anov-note, .pair-note, .fact-note, .reg-note),
+.wbench-note, .wbench-assumptions { line-height: 1.75; }
+.lab details, .wbench details { margin-block: 24px; padding-block: 16px; }
+.lab summary, .wbench summary { padding-block: 8px; line-height: 1.7; }
+.fact-controls fieldset { padding-block: 16px; }
+.fact-controls legend { font-weight: 600; }
+.reg-calculation > h3 { margin-top: 32px; }
+.reg-calculation .typeset-equation { margin-block: 16px 24px; }
+.lab .typeset-equation, .wbench .typeset-equation { border-radius: 8px; }
+
+/* Method questions: reveal the evidence only after a deliberate choice. */
+.method-case .mc-stage { margin-top: 32px; }
+.method-case .mc-buttons { gap: 12px; }
+.method-case .mc-buttons button { border-color: var(--line); color: var(--ink); }
+.method-case .mc-buttons button:hover { border-color: var(--accent); color: var(--accent); }
+.method-case .mc-buttons button[aria-pressed=true] { border-color: var(--accent); color: white; }
+.method-case .mc-figure { margin-block: 24px; }
+.method-case .mc-chart { background: white; border: 1px solid var(--line); }
+.method-case .mc-figure figcaption { margin-block: 12px; }
+.method-case .mc-metrics { gap: 12px; margin-block: 24px; }
+.method-case .mc-metric { border-radius: 8px; }
+.method-case .mc-derivation { margin-top: 24px; border-bottom: 1px solid var(--line); }
+.method-case .mc-formula { margin-block: 24px; }
+.method-case .mc-formula > b { display: block; margin-bottom: 8px; }
+.method-case .mc-conclusion { margin-top: 24px; line-height: 1.8; }
+
+/* Worked solutions: status above the step, thumb-sized paging below it. */
+.exercise details { padding-block: 16px; }
+.exercise details > summary { padding-block: 8px; line-height: 1.7; }
+.answer-form .study-actions { margin-block: 24px 16px; }
+.answer-feedback { line-height: 1.8; }
+.solution-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 16px;
+  margin-bottom: 24px;
+}
+.solution-nav .solution-step-status { margin: 0; font-variant-numeric: tabular-nums; }
+.solution-nav button { font-size: 14px; border-color: var(--line); }
+.solution-steps { margin-block: 0 24px; }
+.solution-steps > li { margin-block: 24px; }
+.solution-steps > li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+.solution-steps h4 { font-size: 20px; margin-bottom: 16px; scroll-margin-block: calc(var(--header) + 24px) 24px; }
+.solution-steps p { margin-bottom: 16px; }
+.solution-pagination { display: flex; justify-content: space-between; gap: 16px; margin-block: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.solution-pagination button { min-width: 112px; }
+.solution-pagination button:disabled { opacity: .45; cursor: default; }
+.solution-tail { margin-top: 32px; }
+.solution-tail .pitfall { padding-inline-start: 16px; }
+
+@media (max-width: 700px) {
+  .lab > h2 { font-size: 25px; }
+  .lab :is(.controls, .binom-controls, .anov-controls, .reg-controls, .fact-controls), .wbench-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 20px;
+  }
+  .lab :is(.readout, .binom-readout, .anov-readout, .pair-readout, .fact-readout, .reg-result), .wbench-result { padding: 16px; }
+  .lab :is(.lab-actions, .binom-actions, .reg-actions, .fact-actions), .wbench-actions { gap: 12px; }
+  .lab :is(.lab-actions, .binom-actions, .reg-actions, .fact-actions) > button { flex: 1 1 144px; }
+  .lab .reg-presets > button { flex: 1 1 88px; padding-inline: 8px; }
+  .lab .reg-visuals :is(.reg-label, .reg-tick, .reg-point-label) { font-size: 26px; }
+  .lab svg :is(.binom-chart-label, .binom-chart-tick) { font-size: 26px; }
+  .lab :is(.reg-scroll, .anov-table-wrap, .pair-table-wrap) { scrollbar-color: var(--accent) var(--wash); }
+  .lab figure { margin-block: 24px; }
+  .method-case .mc-formula .typeset-equation { padding-block: 12px; }
+  .method-case .mc-output .mc-buttons { grid-template-columns: minmax(0, 1fr); }
+  .method-case .mc-output .mc-buttons button { padding: 8px 12px; text-align: left; font-size: 14px; }
+  .solution-steps h4 { font-size: 18px; }
+  .solution-pagination button { flex: 1; min-width: 0; }
+}
+@media (max-width: 360px) {
+  .lab svg:not(:where(.pair-large-wrap svg, .anov-large-wrap svg))
+    text:is(.plot-label, .plot-muted, .pair-label, .pair-tick, .anov-label,
+        .anov-tick, .anov-detail, .fact-label, .fact-tick) { font-size: 28px; }
+  .lab svg :is(.binom-chart-label, .binom-chart-tick) { font-size: 30px; }
+  .lab .reg-visuals :is(.reg-label, .reg-tick, .reg-point-label) { font-size: 30px; }
+  .method-case .mc-svg text { font-size: 16px; }
+  .solution-steps .typeset-equation { font-size: 14px; }
+  .solution-nav { align-items: start; }
+  .solution-nav .solution-step-status { padding-block: 8px; }
+}
+@media print {
+  .solution-nav, .solution-pagination { display: none; }
+}

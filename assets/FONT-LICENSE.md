@@ -91,3 +91,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+## Atlas Sans SC
+
+The file atlas-sans-sc.woff is a character subset of Noto Sans SC, served locally.
+The original variable font is from the Google Fonts repository:
+https://github.com/google/fonts/tree/main/ofl/notosanssc
+
+The original SIL Open Font License is preserved in NOTO-LICENSE.txt.
+The subset includes the characters used in the site's content, builder and
+interactive modules. New characters use the declared system CJK fallback.
+The font's variable weights are retained.

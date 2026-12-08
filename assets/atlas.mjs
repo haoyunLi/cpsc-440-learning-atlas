@@ -311,7 +311,13 @@ const builders={summary:labSummary,probability:labProbability,inference:labInfer
 if (typeof document !== 'undefined') {
 for(const host of document.querySelectorAll('[data-continuity]')) labContinuity(host);
 for(const host of document.querySelectorAll('[data-lab]')){const kind=host.dataset.lab,[title,intro]=instructions[kind];host.innerHTML=`<h2>${title}</h2><p class="intro">${intro}</p><div class="lab-body"></div>`;builders[kind]($('.lab-body',host))}
-const sidebar=$('.sidebar details');if(sidebar&&matchMedia('(min-width:701px)').matches)sidebar.open=true;
+const sidebar = $('.sidebar details');
+if (sidebar) {
+  const desktopNavigation = matchMedia('(min-width:701px)');
+  const syncNavigation = () => { sidebar.open = desktopNavigation.matches; };
+  syncNavigation();
+  desktopNavigation.addEventListener('change', syncNavigation);
+}
 function getProgress(){try{return normalizeReadingProgress(JSON.parse(localStorage.getItem('cpsc440-progress')||'[]'))}catch{return []}}function setProgress(v){try{localStorage.setItem('cpsc440-progress',JSON.stringify(normalizeReadingProgress(v)));return true}catch{return false}}
 const complete=$('#complete');if(complete){function refresh(){complete.setAttribute('aria-pressed',String(getProgress().includes(complete.dataset.chapter)));complete.textContent=getProgress().includes(complete.dataset.chapter)?'已标记完成 · 再点撤销':'标记本章已完成'}refresh();complete.onclick=()=>{let p=getProgress();const id=complete.dataset.chapter;p=p.includes(id)?p.filter(v=>v!==id):[...p,id];if(!setProgress(p)){$('#progress-error').textContent='浏览器未允许保存进度；正文与实验仍可使用。'}refresh()}}
 const prog=$('#progress-count');if(prog)prog.textContent=`已标记 ${getProgress().length}/${readingChapterIds.length} 个单元。进度只保存在此浏览器。`;

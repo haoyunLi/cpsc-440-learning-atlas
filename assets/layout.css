@@ -1,0 +1,335 @@
+/*
+ * Atlas layout refinement using unslop by Damir Sokolovsky (@heydamir).
+ * https://heydamir.design/unslop · CC BY 4.0
+ */
+@font-face {
+  font-family: "Atlas Sans SC";
+  src: url("./atlas-sans-sc.woff") format("woff");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --body-font: "Atlas Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --reading-width: 760px;
+  --control-radius: 8px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+body {
+  font-family: var(--body-font);
+  line-height: 1.7;
+  line-break: strict;
+  letter-spacing: 0;
+}
+h1, h2, h3, h4 {
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+b, strong { font-weight: 600; }
+p { margin-bottom: 24px; }
+h3 { margin-block: 32px 16px; }
+figure { min-width: 0; }
+button, .action {
+  border-radius: var(--control-radius);
+  padding: 8px 16px;
+  font-weight: 500;
+}
+a, button, summary {
+  transition: color 160ms var(--ease), background-color 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+input:not([type=radio]):not([type=checkbox]):not([type=range]),
+select, textarea {
+  border-radius: var(--control-radius);
+}
+.icon, .hero svg.icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+  stroke-width: 1.5;
+}
+header {
+  padding-inline: max(24px, calc((100% - 1248px) / 2));
+  gap: 32px;
+}
+.brand { font-size: 24px; font-weight: 500; }
+header .desktop-nav { align-items: center; gap: 24px; }
+.desktop-nav a {
+  padding-block: 12px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.desktop-nav a:hover { color: var(--accent); }
+.wrap { width: min(1200px, calc(100% - 64px)); }
+
+/* The existing specimen-to-inference drawing is the homepage's focal point. */
+.hero {
+  padding: 64px 32px;
+  background: var(--paper);
+}
+.hero-inner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+}
+.hero h1 {
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 24px;
+  letter-spacing: -.01em;
+}
+.hero .english {
+  font-size: 20px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.hero p:not(.english) { max-width: 29em; }
+.hero-actions { gap: 24px; margin-top: 32px; }
+.hero-actions .action { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
+.hero .action .icon { margin: 0; }
+.hero figure {
+  margin: 0;
+  padding: 24px 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.hero figure > svg { display: block; }
+.hero figcaption {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.hero-drawing text { font-family: var(--body-font); }
+.hero-drawing .hero-note { font-size: 20px; }
+.hero-drawing .hero-step { font-size: 22px; font-weight: 500; }
+.hero-drawing .hero-axis { stroke: #708b80; stroke-width: 1; }
+.hero-drawing .hero-data { fill: var(--accent); }
+.hero-drawing .hero-curve { fill: #bad6c8; stroke: var(--accent); stroke-width: 2; }
+.hero-drawing .hero-interval { fill: none; stroke: var(--alert); stroke-width: 3; }
+
+.study-entry { padding-block: 32px; gap: 32px; }
+.study-entry strong { font-size: 20px; margin-bottom: 8px; }
+.study-entry span { font-size: 14px; line-height: 1.65; }
+.route-intro { padding: 64px 0 24px; }
+.route-intro h2 { font-size: 30px; margin-bottom: 16px; }
+.route-intro p:last-child { margin-bottom: 0; }
+.route {
+  grid-template-columns: 56px minmax(0, 1.15fr) minmax(0, 1fr) 24px;
+  gap: 24px;
+  padding: 24px 0;
+  min-height: 128px;
+}
+.route .num { font-size: 28px; align-self: start; padding-top: 4px; }
+.route h3 { font-size: 22px; line-height: 1.5; margin-bottom: 8px; }
+.route p { color: var(--muted); font-size: 15px; }
+.route .arrow { justify-self: end; }
+.search-section { padding-block: 64px; }
+.search-section h2 { margin-bottom: 16px; }
+.search-section label { display: block; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
+.search-section input { padding: 12px 16px; min-height: 48px; }
+.search-result { padding-block: 16px; }
+
+/* An open native disclosure keeps desktop navigation available before JS loads. */
+.chapter-layout {
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 64px;
+  padding-block: 40px 80px;
+}
+.sidebar {
+  top: calc(var(--header) + 24px);
+  height: calc(100svh - var(--header) - 48px);
+  padding-right: 16px;
+}
+.sidebar summary {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 0 0 16px;
+  min-height: 0;
+}
+.sidebar a {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 8px 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+}
+.sidebar a:hover { background: var(--wash); color: var(--ink); }
+.sidebar a.current {
+  background: var(--wash);
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+.sidebar .toc { margin-top: 24px; padding-top: 16px; }
+.sidebar .toc a { font-size: 13px; }
+.article { max-width: var(--reading-width); }
+.chapter-title { padding-bottom: 32px; }
+.chapter-title h1 { font-size: clamp(32px, 3.1vw, 44px); margin-block: 0 16px; }
+.chapter-title .status { margin-bottom: 12px; }
+.chapter-title .english { font-size: 20px; margin-bottom: 0; color: var(--muted); }
+.intuition-story { margin-block: 40px 48px; padding-top: 24px; border-top-width: 2px; }
+.intuition-story .story-kicker { letter-spacing: 0; margin-bottom: 12px; }
+.intuition-story h2 { font-size: 28px; margin-bottom: 24px; }
+.story-question { font-size: 19px; line-height: 1.7; font-weight: 500; }
+.story-prediction { margin-block: 24px; padding-block: 16px; }
+.story-takeaway { font-size: 18px; }
+.chapter-study { padding-block: 24px; }
+.chapter-study nav { gap: 8px 24px; }
+.lesson { padding-top: 56px; }
+.lesson > h2 { font-size: 28px; margin-bottom: 24px; }
+.lesson p { max-width: 100%; }
+.lesson > .lesson-outline { margin-bottom: 24px; }
+.lesson-tools { margin-top: 32px; }
+.teaching-figure { margin-block: 32px; padding-block: 24px 16px; }
+.teaching-figure h3 { font-size: 22px; margin-bottom: 16px; }
+.teaching-figure figcaption { line-height: 1.7; }
+.lab { margin-block: 48px 16px; padding-block: 32px; }
+.lab .controls { gap: 24px 32px; margin-block: 24px; }
+.lab .readout { padding: 16px; margin-block: 24px; }
+.lab-actions { gap: 12px; margin-block: 24px; }
+
+.study-page { padding-block: 40px 80px; }
+.study-heading { padding: 0 0 32px; }
+.study-heading h1 { font-size: clamp(32px, 3.2vw, 44px); margin-block: 0 16px; }
+.study-lead { font-size: 18px; line-height: 1.7; margin-bottom: 0; }
+.study-jumps { gap: 8px 24px; padding-block: 16px; margin-bottom: 24px; }
+.study-toolbar { padding: 24px; gap: 16px; border-top-width: 1px; border-radius: 8px; }
+.study-toolbar input, .study-toolbar select { border-radius: 8px; }
+.exercise { padding-block: 32px; animation: none; }
+.exercise h2 { font-size: 26px; margin-block: 16px 24px; }
+.exercise-list { max-width: 820px; }
+.answer-form { padding: 24px; margin-block: 24px; border-left-width: 2px; }
+.answer-option { border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.solution-steps > li:not([hidden]) { animation: none; }
+.solution-steps li { margin-block: 24px; padding-left: 8px; }
+.solution-conclusion { padding: 16px; }
+.workbench-section { padding: 48px 0 24px; }
+.workbench-section > h2 { font-size: 28px; }
+.lab-directory { gap: 0 32px; }
+.lab-directory > a { padding-block: 20px; line-height: 1.65; }
+.lab-directory span { margin-bottom: 4px; }
+.method-case { margin-block: 32px; padding: 24px; border-top-width: 2px; border-radius: 12px; }
+.method-case h3 { font-size: 23px; line-height: 1.5; }
+.method-case .mc-stage { font-size: 14px; font-weight: 600; margin-block: 24px 12px; }
+.method-case .mc-buttons button { border-radius: 8px; line-height: 1.65; }
+.mc-metric { padding: 12px; }
+.mc-formula { margin-block: 24px; }
+.mc-formula b { font-size: 15px; }
+.mc-figure figcaption { font-size: 15px; line-height: 1.7; }
+footer { padding: 32px max(24px, calc((100% - 1200px) / 2)); gap: 24px; }
+footer span { line-height: 1.7; }
+
+@media (min-width: 701px) and (max-width: 1040px) {
+  .chapter-layout { grid-template-columns: 216px minmax(0, 1fr); gap: 32px; }
+  .hero-inner { gap: 32px; }
+  .hero h1 { font-size: 44px; }
+  .desktop-nav a { font-size: 13px; }
+  header .desktop-nav { gap: 16px; }
+}
+@media (max-width: 700px) {
+  .wrap { width: calc(100% - 40px); }
+  header { padding-inline: 20px; gap: 16px; }
+  .brand { font-size: 21px; }
+  .mobile-menu summary { min-height: 44px; border-radius: 8px; padding-inline: 12px; }
+  .mobile-menu nav { padding: 16px 20px; gap: 8px; }
+  .hero { padding: 40px 20px 32px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .hero h1 { font-size: 36px; line-height: 1.4; margin-bottom: 16px; }
+  .hero .english { font-size: 18px; margin-bottom: 20px; }
+  .hero p:not(.english) { font-size: 16px; margin-bottom: 0; }
+  .hero-actions { gap: 16px; margin-top: 24px; }
+  .hero-actions a { font-size: 14px; }
+  .hero-actions .action { padding-inline: 16px; }
+  .hero figure { padding: 16px; }
+  .hero figure > svg { max-height: none; }
+  .hero figcaption { font-size: 12px; margin-top: 12px; }
+  .study-entry { gap: 24px 20px; padding-block: 24px; }
+  .study-entry strong { font-size: 18px; }
+  .study-entry span { font-size: 13px; }
+  .route-intro { padding-top: 40px; }
+  .route-intro h2 { font-size: 25px; }
+  .route {
+    grid-template-columns: 32px minmax(0, 1fr) 18px;
+    gap: 8px 12px;
+    min-height: 0;
+    padding-block: 24px;
+  }
+  .route .num { font-size: 24px; }
+  .route h3 { font-size: 20px; }
+  .route small { font-size: 12px; }
+  .route p { font-size: 14px; line-height: 1.7; }
+  .search-section { padding-block: 40px; }
+  .search-section h2 { font-size: 25px; }
+  .chapter-layout { display: block; padding-block: 24px 48px; }
+  .sidebar { position: static; height: auto; padding: 0; margin-bottom: 24px; }
+  .sidebar summary {
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--ink);
+    list-style: none;
+  }
+  .sidebar summary::after { content: "+"; float: right; color: var(--accent); }
+  .sidebar details[open] > summary::after { content: "−"; }
+  .sidebar details > div { padding-block: 16px; }
+  .sidebar a { min-height: 44px; padding-block: 12px; }
+  .chapter-title { padding-bottom: 24px; }
+  .chapter-title h1 { font-size: 30px; line-height: 1.5; }
+  .chapter-title .english { font-size: 18px; }
+  .chapter-title .status { font-size: 13px; }
+  .intuition-story { margin-block: 32px; }
+  .intuition-story h2 { font-size: 25px; }
+  .story-question { font-size: 18px; }
+  .lesson { padding-top: 40px; }
+  .lesson > h2, .handbook .lesson h2 { font-size: 25px; }
+  .lab { margin-top: 40px; padding-block: 24px; }
+  .study-page { padding-block: 24px 48px; }
+  .study-heading h1 { font-size: 32px; }
+  .study-lead { font-size: 17px; }
+  .study-toolbar { padding: 16px; gap: 16px; }
+  .answer-form { padding: 16px; }
+  .exercise h2 { font-size: 23px; }
+  .method-case { padding: 16px 12px; border-radius: 12px; }
+  .method-case h3 { font-size: 22px; }
+  .mc-metric { padding: 8px; }
+  .mc-formula b { font-size: 14px; }
+  .lab-directory > a { padding-block: 16px; }
+  footer { padding: 32px 20px; }
+}
+@media (max-width: 360px) {
+  .hero-actions { gap: 12px; }
+  .hero-actions a { font-size: 13px; }
+  .hero-actions .action { padding-inline: 12px; }
+  .hero-drawing .hero-note { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a, button, summary { transition: none; }
+}
+@media print {
+  .sidebar { display: none; }
+  .hero figure, .method-case { break-inside: avoid; }
+  body { font-size: 12pt; color: #111; }
+}
+
+/* Equations use the full reading width on narrow screens. */
+@media (max-width: 700px) {
+  .typeset-equation { padding: 16px 8px; }
+  .solution-steps > li { padding-inline-start: 0; }
+  .solution-steps .typeset-equation { padding-inline: 8px; }
+  .teaching-figure details ol { padding-inline-start: 24px; }
+  .teaching-figure details li { padding-inline-start: 4px; }
+}
+@media (max-width: 360px) {
+  .wrap { width: calc(100% - 32px); }
+  .typeset-equation { font-size: 15px; }
+}
+.sep-line { transition: none; }

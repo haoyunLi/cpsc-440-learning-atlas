@@ -229,3 +229,27 @@ Answer and complete-step disclosures use native details and summary elements wit
 - **Don't** replace authored SVG navigation arrows with text glyph icons.
 
 The first teaching section in every chapter is a concrete, original story. One question, a prediction choice and a single control connect a shared-scale diagram to a plain-language observation. The formula is an optional disclosure after the observation. Core static LaTeX is rendered during the build, and formula regions contain their own horizontal overflow on small screens.
+
+## Layout refinement · December 2026
+
+The existing paper, green ink, serif identity and statistical illustrations remain
+the starting point. Page and section spacing now follow a 4px rhythm. Chinese
+copy uses a locally served Noto Sans SC subset with strict Chinese line breaking,
+while the hero and English identity retain their existing contrast.
+
+The homepage keeps its text-and-diagram split. Its specimen-to-inference drawing
+has fewer labels and larger text so the same diagram can be read on a phone.
+The diagram carries the washed green field, leaving the surrounding page quiet.
+
+Chapter navigation is open in the source HTML and follows the desktop/mobile
+breakpoint after enhancement. The disclosure label remains visible, making a
+collapsed directory reachable. Resizing across the breakpoint updates it.
+
+Controls use an 8px radius and remain at least 44px tall. No statistical data,
+calculations or teaching sequence changed in this pass. Practice-card entrance
+effects were removed so long pages remain visually still.
+
+Design workflow adapted from **unslop** by Damir Sokolovsky
+([@heydamir](https://x.com/heydamir)), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Original skill](https://heydamir.design/unslop).

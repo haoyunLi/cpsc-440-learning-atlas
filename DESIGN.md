@@ -204,7 +204,7 @@ Teaching figures use a fine rule above and below an explanation and a white, bor
 
 Walkthroughs expose one calculation step at a time with a visible step counter, explanatory prose and an equation. The shared filled action advances to the next step; transparent companions go back, start or pause automatic demonstration, and reset to the first step. Previous and next controls are disabled at the respective endpoints. Automatic demonstration starts only on request, advances every (4.2 seconds), and stops at the final step, when the figure leaves view, when the document is hidden, or on page exit. Reduced-motion preference disables automatic demonstration and leaves manual controls available.
 
-The HTML carries the complete final diagram and a native disclosure containing every step's explanation and equation. These remain readable when JavaScript or walkthrough loading is unavailable. Successful enhancement begins at the first step. Mobile enlargement uses the native “放大查看图解” disclosure and a keyboard-focusable horizontal region; its focus outline uses the shared rust treatment with a smaller offset (3px).
+Each figure pairs numbered 44px touch targets with labeled buttons. Selecting a target reveals the data, LaTeX substitution and reason directly under the graph. Both plot sizes and the button list share the selection. Step navigation follows the calculation, and the overview can be restored after inspecting a point. The HTML contains the first diagram and a native disclosure with the complete calculation and all point notes. Mobile enlargement uses the “放大图解” disclosure and a keyboard-focusable horizontal region.
 
 ### Disclosures and Tables
 

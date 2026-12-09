@@ -485,3 +485,117 @@ html { scroll-behavior: auto; }
 @media print {
   .solution-nav, .solution-pagination { display: none; }
 }
+
+/* Chapter figures: the selected data, substitution and reasoning belong together. */
+.teaching-figure[data-figure] {
+  margin-block: 32px;
+  padding-block: 24px 16px;
+  scroll-margin-top: calc(var(--header) + 16px);
+}
+.teaching-figure[data-figure] h3 { text-wrap: balance; }
+.teaching-figure .figure-intro { margin-bottom: 16px; }
+.teaching-figure .figure-tap-hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.teaching-figure .plot-surface { position: relative; }
+.teaching-figure .zoom-scene .plot-surface { width: 680px; }
+.teaching-figure .figure-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: 600 13px/1 var(--body-font);
+  color: var(--accent);
+  background: transparent;
+  isolation: isolate;
+}
+.teaching-figure .figure-pin::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: -1;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: white;
+}
+.teaching-figure .figure-pin:hover, .teaching-figure .figure-pin[aria-pressed=true] {
+  color: white;
+  background: transparent;
+}
+.teaching-figure .figure-pin:hover::before,
+.teaching-figure .figure-pin[aria-pressed=true]::before { background: var(--accent); }
+.teaching-figure .figure-pin[aria-pressed=true] { z-index: 1; }
+.teaching-figure .figure-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.teaching-figure :is(.figure-choices, .walk-stages, .walk-controls) > button,
+.teaching-figure .walk-controls button {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.teaching-figure :is(.figure-choices, .walk-stages, .walk-options) button {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.teaching-figure .figure-choices button[aria-pressed=true],
+.teaching-figure .walk-stages button[aria-current=step] {
+  background: var(--wash);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.teaching-figure .figure-readout {
+  margin-block: 12px 16px;
+  padding-block: 0;
+}
+.teaching-figure .step-counter {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  scroll-margin-top: calc(var(--header) + 16px);
+}
+.teaching-figure .figure-data, .teaching-figure .step-caption {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.teaching-figure .figure-data b { color: var(--muted); font-size: 14px; margin-inline-end: 4px; }
+.teaching-figure .typeset-equation {
+  margin-block: 12px;
+  padding-block: 12px;
+  border-radius: 8px;
+}
+.teaching-figure .walk-controls:not(:empty) { display: grid; gap: 8px; margin-block: 16px 24px; }
+.walk-paging, .walk-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.walk-paging { justify-content: space-between; }
+.walk-paging button { min-width: 112px; }
+.teaching-figure[data-figure] details { padding-block: 8px; }
+.teaching-figure[data-figure] summary { padding-block: 8px; font-size: 14px; }
+.teaching-figure .diagram-zoom .motion-note { margin: 8px 0 0; }
+.figure-transcript > :is(ol,ul) { padding-inline-start: 24px; }
+.figure-transcript li ul { padding-inline-start: 20px; }
+.teaching-figure .figure-transcript li > p { margin-block: 8px; }
+@media (max-width: 700px) {
+  .teaching-figure .figure-choices button { flex: 1 1 132px; text-align: left; }
+  .teaching-figure .walk-paging button { flex: 1; min-width: 0; }
+  .teaching-figure .walk-options { justify-content: center; }
+  .teaching-figure .walk-options button { border-color: transparent; }
+}
+@media (max-width: 360px) {
+  .teaching-figure .typeset-equation { font-size: 14px; }
+}
+@media print {
+  .teaching-figure :is(.figure-choices, .figure-pin, .figure-tap-hint, .walk-controls) { display: none !important; }
+  .teaching-figure .figure-transcript::details-content,
+  .teaching-figure .figure-transcript details::details-content { content-visibility: visible; }
+}

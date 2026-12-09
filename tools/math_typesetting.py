@@ -11,6 +11,7 @@ RECORDS = [record for record in ALL_RECORDS if 'chapter' in record]
 AUXILIARY_SOURCES = ('handbook.html', 'study-case.html')
 STORIES = json.loads((ROOT / 'content/intuition.json').read_text())
 WALKS = json.loads((ROOT / 'content/walkthroughs.json').read_text())
+FIGURE_NOTES = json.loads((ROOT / 'content/figure-notes.json').read_text())
 PRACTICE = json.loads((ROOT / 'content/practice.json').read_text())
 INLINE_PATTERN = re.compile(r'<span data-tex="([^"]+)">[^<]*</span>')
 PATTERN = re.compile(r'<div class="equation">(.*?)</div>', re.S)
@@ -24,6 +25,8 @@ def render_batch(items):
 
 authored_tex = list(dict.fromkeys([r['tex'] for r in ALL_RECORDS]
                                  + [f['latex'] for w in WALKS for f in w['frames']]
+                                 + [mark['latex'] for steps in FIGURE_NOTES.values()
+                                    for step in steps for mark in step['marks']]
                                  + [q['promptLatex'] for q in PRACTICE if 'promptLatex' in q]
                                  + [s['latex'] for q in PRACTICE for s in q['steps'] if 'latex' in s]))
 rendered_by_tex = dict(zip(authored_tex, render_batch([{'tex': tex} for tex in authored_tex])))

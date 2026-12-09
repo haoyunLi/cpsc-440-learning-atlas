@@ -2,7 +2,7 @@ from pathlib import Path
 import json,re,html,hashlib
 from r_examples import add_r_downloads
 from lesson_outline import collect_ids, enrich_lesson, render_outline
-from math_typesetting import typeset_equations, validate_sources, story_sections, math_panel
+from math_typesetting import FIGURE_NOTES, typeset_equations, validate_sources, story_sections, math_panel
 root=Path(__file__).resolve().parents[1]; ch=sum([json.loads((root/f'content/part{i}.json').read_text()) for i in range(1,4)],[])
 for addition in json.loads((root/'content/deepening.json').read_text()) if (root/'content/deepening.json').exists() else []:
  c=next(c for c in ch if c['id']==addition['chapter'])
@@ -20,18 +20,38 @@ for question in practice_questions:
  practice_by_lesson.setdefault((question['chapter'],practice_links[question['id']]),[]).append(question)
 def esc(s):return html.escape(s,quote=True)
 def version(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()[:10]
-def diagram_scene(svg,label):
- return f'<div class="scene">{svg}</div><details class="diagram-zoom"><summary>放大查看图解</summary><div class="zoom-scene" tabindex="0" role="region" aria-label="{label}，可横向移动">{svg}</div><p class="motion-note">可左右滑动；键盘聚焦图后可用左右方向键移动。</p></details>'
+def diagram_scene(svg):
+ return f'<div class="scene"><div class="plot-surface">{svg}</div></div>'
+def diagram_zoom(svg,label):
+ return f'<details class="diagram-zoom"><summary>放大图解</summary><div class="zoom-scene" tabindex="0" role="region" aria-label="{label}，可横向移动"><div class="plot-surface">{svg}</div></div><p class="motion-note">左右滑动查看整幅图。</p></details>'
+figure_choices='<div class="figure-choices" role="group" aria-label="查看图中数据" hidden></div>'
+figure_hint='<p class="figure-tap-hint" hidden>点图中的编号，查看对应计算。</p>'
+def figure_config(steps):
+ config=json.dumps(steps,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+ return f'<script type="application/json" data-figure-config>{config}</script>'
+def figure_data(value):
+ return f'<p class="figure-data"><b>代入的数据</b> {esc(value)}</p>'
+def figure_notes(marks):
+ return ''.join(f'<li><p><b>{esc(m["title"])}</b></p>{figure_data(m["data"])}{math_panel(m["latex"])}<p>{esc(m["why"])}</p></li>' for m in marks)
+def figure_readout(title='',data='',latex='',why=''):
+ hidden=' hidden' if not title else ''
+ math=math_panel(latex,'step-equation') if latex else '<div class="equation typeset-equation step-equation" tabindex="0" role="region" aria-label="公式，可横向滚动"></div>'
+ return f'<div class="figure-readout"{hidden}><p class="step-counter" aria-live="polite">{esc(title)}</p>{figure_data(data)}{math}<p class="step-caption">{esc(why)}</p></div>'
 def teaching_figures(cid,lid):
  out=''
  for f in figs:
   if (f['chapter'],f['lesson'])!=(cid,lid):continue
-  out+=f'<figure class="teaching-figure"><h3>{esc(f["title"])}</h3>{diagram_scene(f["svg"],"放大教学图")}<figcaption>{esc(html.unescape(f["caption"]))}</figcaption></figure>'
+  key=f'{cid}-{lid}'
+  notes=FIGURE_NOTES[key]
+  out+=f'<figure class="teaching-figure" id="figure-{key}" data-figure><h3>{esc(f["title"])}</h3>{figure_hint}{diagram_scene(f["svg"])}{figure_readout()}{figure_choices}<figcaption>{esc(html.unescape(f["caption"]))}</figcaption>{diagram_zoom(f["svg"],"放大教学图")}<details class="figure-transcript"><summary>图中数据与公式</summary><ul>{figure_notes(notes[0]["marks"])}</ul></details>{figure_config(notes)}</figure>'
  for w in walks:
   if (w['chapter'],w['lesson'])!=(cid,lid):continue
-  last=w['frames'][-1]
-  steps=''.join(f'<li><p><b>{esc(f["title"])}</b> · {esc(html.unescape(f["caption"]))}</p>{math_panel(f["latex"])}</li>' for f in w['frames'])
-  out+=f'<figure class="teaching-figure walkthrough" id="{esc(w["id"])}" data-walkthrough="{w["id"]}" data-diagram-version="{version("content/walkthroughs.json")}"><h3>{esc(w["title"])}</h3><p class="figure-intro">{esc(w["description"])}</p><div class="walk-stages" role="group" aria-label="选择要看的图解步骤"></div>{diagram_scene(last["svg"],"放大分步图")}<div class="walk-controls"></div><figcaption><p class="step-counter" aria-live="polite">完整结果 · 下方可阅读全部步骤</p><p class="step-caption">{esc(html.unescape(last["caption"]))}</p>{math_panel(last["latex"],"step-equation")}</figcaption><details><summary>逐条阅读全部 {len(w["frames"])} 个步骤</summary><ol>{steps}</ol></details></figure>'
+  frames=[dict(title=f['title'],why=html.unescape(f['caption']),latex=f['latex'],svg=f['svg'],**note)
+          for f,note in zip(w['frames'],FIGURE_NOTES[w['id']],strict=True)]
+  first=frames[0]
+  steps=''.join(f'<li><p><b>{esc(f["title"])}</b></p>{figure_data(f["data"])}{math_panel(f["latex"])}<p>{esc(f["why"])}</p><details><summary>查看图中各项</summary><ul>{figure_notes(f["marks"])}</ul></details></li>' for f in frames)
+  readout=figure_readout(first['title'],first['data'],first['latex'],first['why'])
+  out+=f'<figure class="teaching-figure walkthrough" id="{esc(w["id"])}" data-walkthrough="{w["id"]}" data-figure><h3>{esc(w["title"])}</h3><p class="figure-intro">{esc(w["description"])}</p><div class="walk-stages" role="group" aria-label="选择要看的图解步骤"></div>{figure_hint}{diagram_scene(first["svg"])}<figcaption>{readout}</figcaption><div class="walk-controls"></div>{figure_choices}{diagram_zoom(first["svg"],"放大分步图")}<details class="figure-transcript"><summary>阅读全部 {len(frames)} 个步骤</summary><ol>{steps}</ol></details>{figure_config(frames)}</figure>'
  return out
 def header(prefix='./'):
  links=''.join(f'<a href="{prefix}{url}">{label}</a>' for url,label in [('index.html#path','学习路径'),('practice.html','练习工坊'),('labs.html','交互实验'),('handbook.html','自学手册'),('resources.html','辅助资源')])
@@ -42,7 +62,7 @@ def doc(title,body,prefix='./'):
  extra=f'<link rel="stylesheet" href="{prefix}assets/vendor/katex/katex.min.css"><link rel="stylesheet" href="{prefix}assets/intuition.css?v={version("assets/intuition.css")}">'
  if 'data-intuition' in body:
   extra+=f'<script type="module" src="{prefix}assets/intuition.mjs?v={version("assets/intuition.mjs")}"></script>'
- if 'data-walkthrough=' in body:
+ if 'data-figure-config' in body:
   extra+=f'<script type="module" src="{prefix}assets/walkthrough.mjs?v={version("assets/walkthrough.mjs")}"></script>'
  if 'data-study-case' in body:
   extra+=f'<link rel="stylesheet" href="{prefix}assets/study-case.css?v={version("assets/study-case.css")}"><script type="module" src="{prefix}assets/study-case.mjs?v={version("assets/study-case.mjs")}"></script>'
@@ -113,7 +133,8 @@ for i,c in enumerate(ch):
  article=f'<div class="chapter-title"><h1>{esc(c["title"])}</h1><p class="status">学习单元 {i+1:02} / 10 · Chapter {"1–3" if c["id"]=="01" else c["id"]}</p><p class="english">{esc(c["en"])}</p></div>'
  article+=stories[c['id']]
  search.append({'chapter':c['title'],'title':story_metadata[c['id']]['title'],'text':re.sub('<[^>]+>',' ',stories[c['id']].split('<script')[0]),'url':f'chapters/{c["id"]}.html#intuition'})
- article+=f'<section class="chapter-study"><p>学 → 试 → 做 → 讲：读完一节，先用自己的话解释，再调整实验参数，最后独立做题。</p><nav aria-label="本章学习工具"><a href="../practice.html?chapter={c["id"]}">本章练习与逐步解析</a><a href="../labs.html">交互工作台</a><a href="../handbook.html#notation">公式读法</a><a href="../handbook.html#method-map">方法速查</a><a href="../resources.html?chapter={c["id"]}">辅助资源</a></nav></section>'
+ walk_id=next(w['id'] for w in walks if w['chapter']==c['id'])
+ article+=f'<section class="chapter-study"><p>学 → 试 → 做 → 讲：读完一节，先用自己的话解释，再调整实验参数，最后独立做题。</p><nav aria-label="本章学习工具"><a href="#{walk_id}">点图看推导</a><a href="../practice.html?chapter={c["id"]}">本章练习与逐步解析</a><a href="../labs.html">交互工作台</a><a href="../handbook.html#notation">公式读法</a><a href="../handbook.html#method-map">方法速查</a><a href="../resources.html?chapter={c["id"]}">辅助资源</a></nav></section>'
  article+='<details class="learning-goals"><summary>这一单元，学到什么程度才算掌握？</summary><ul>'+''.join('<li>'+esc(goal)+'</li>' for goal in goals[c['id']])+'</ul><p class="status">先不看答案完成本章练习，并能解释所用条件；标记已读只记录阅读，不等于掌握。</p></details>'
  for lesson_index,l in enumerate(c['lessons']):
   # Normalize intentional code line breaks from the authored JSON.

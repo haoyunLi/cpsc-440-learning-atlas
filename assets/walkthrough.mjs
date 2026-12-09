@@ -1,61 +1,178 @@
 import { equationHTML } from './formulas.mjs';
 
-// Diagrams advance only after an explicit reader action. Static HTML is complete.
-const hosts=[...document.querySelectorAll('[data-walkthrough]')];
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const decode=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value;};
-function mount(host,walk){
-  let index=0,timer=null;
-  const scene=host.querySelector('.scene'),counter=host.querySelector('.step-counter');
-  const caption=host.querySelector('.step-caption'),equation=host.querySelector('.step-equation');
-  const controls=host.querySelector('.walk-controls');
-  const stages=host.querySelector('.walk-stages');
-  const jumps=walk.frames.map((frame,i)=>{
-    const b=document.createElement('button');b.type='button';b.className='secondary';
-    b.textContent=`${i+1}. ${frame.title}`;
-    b.addEventListener('click',()=>{stop();show(i);});stages.append(b);return b;
-  });
-  function button(label,action,secondary=true){
-    const b=document.createElement('button');b.type='button';b.textContent=label;
-    if(secondary)b.className='secondary';b.addEventListener('click',action);controls.append(b);return b;
-  }
-  const prev=button('上一步',()=>{stop();show(index-1);});
-  const next=button('下一步',()=>{stop();show(index+1);},false);
-  const play=button('自动演示',()=>{
-    if(timer){stop();return;}
-    if(reduced.matches)return;
-    if(index===walk.frames.length-1)show(0);
-    play.textContent='暂停演示';play.setAttribute('aria-pressed','true');
-    timer=setInterval(()=>{show(index+1);if(index===walk.frames.length-1)stop();},4200);
-  });
-  button('回到第一步',()=>{stop();show(0);});
-  const note=document.createElement('p');note.className='motion-note';host.querySelector('figcaption').before(note);
-  play.setAttribute('aria-pressed','false');
-  function stop(){clearInterval(timer);timer=null;play.textContent='自动演示';play.setAttribute('aria-pressed','false');}
-  function motion(){
-    if(reduced.matches)stop();play.disabled=reduced.matches;
-    note.textContent=reduced.matches?'已按减少动态偏好关闭自动演示；仍可手动逐步查看。':'每一步停留约 4 秒。可随时暂停，或使用上一步、下一步阅读。';
-  }
-  function show(value){
-    index=Math.max(0,Math.min(walk.frames.length-1,value));
-    const f=walk.frames[index];scene.innerHTML=f.svg;host.querySelector('.zoom-scene').innerHTML=f.svg;
-    counter.textContent=`第 ${index+1} / ${walk.frames.length} 步 · ${f.title}`;
-    caption.textContent=decode(f.caption);equation.innerHTML=equationHTML(f.latex);
-    jumps.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
-    prev.disabled=index===0;next.disabled=index===walk.frames.length-1;
-    host.dataset.step=String(index+1);
-  }
-  reduced.addEventListener('change',motion);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  window.addEventListener('pagehide',stop);
-  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop();}).observe(host);
-  motion();show(0);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+function button(label, action, className = 'secondary') {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.textContent = label;
+  control.className = className;
+  control.addEventListener('click', action);
+  return control;
 }
-if(hosts.length){
-  const source=new URL('../content/walkthroughs.json',import.meta.url);source.searchParams.set('v',hosts[0].dataset.diagramVersion);
-  fetch(source).then(r=>{
-    if(!r.ok)throw Error('Step diagrams unavailable');return r.json();
-  }).then(walks=>{for(const host of hosts){const w=walks.find(w=>w.id===host.dataset.walkthrough);if(w)mount(host,w);}}).catch(()=>{
-    for(const host of hosts)host.querySelector('.step-counter').textContent='分步控制未载入；完整图与下方所有步骤仍可阅读。';
-  });
+
+function mountFigure(host) {
+  const steps = JSON.parse(host.querySelector('[data-figure-config]').textContent);
+  const plots = [...host.querySelectorAll('.plot-surface')];
+  const zoom = host.querySelector('.diagram-zoom');
+  const choices = host.querySelector('.figure-choices');
+  const readout = host.querySelector('.figure-readout');
+  const heading = readout.querySelector('.step-counter');
+  const data = readout.querySelector('.figure-data');
+  const formula = readout.querySelector('.step-equation');
+  const reason = readout.querySelector('.step-caption');
+  const walk = host.hasAttribute('data-walkthrough');
+  let current = 0;
+  let timer = null;
+
+  function showCalculation(entry, label) {
+    heading.textContent = label;
+    data.lastChild.textContent = ' ' + entry.data;
+    formula.innerHTML = equationHTML(entry.latex);
+    formula.scrollLeft = 0;
+    reason.textContent = entry.why;
+    readout.hidden = false;
+  }
+
+  function showMarks(step) {
+    const selectors = [];
+    const select = (index, focus = false) => {
+      stop();
+      const mark = step.marks[index];
+      selectors.forEach(control => {
+        control.setAttribute('aria-pressed', String(Number(control.dataset.figureMark) === index));
+      });
+      showCalculation(mark, (index + 1) + ' · ' + mark.title);
+      if (focus) focusCalculation();
+      else readout.scrollIntoView({ block: 'nearest' });
+    };
+    choices.replaceChildren();
+    for (const plot of plots) {
+      const svg = plot.querySelector('svg');
+      const [left, top, width, height] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+      step.marks.forEach((mark, index) => {
+        const inZoom = plot.closest('.zoom-scene') !== null;
+        const pin = button(String(index + 1), () => select(index, inZoom), 'figure-pin');
+        pin.dataset.figureMark = index;
+        pin.setAttribute('aria-label', (index + 1) + ' · ' + mark.title);
+        pin.setAttribute('aria-pressed', 'false');
+        pin.style.left = (100 * (mark.at[0] - left) / width) + '%';
+        pin.style.top = (100 * (mark.at[1] - top) / height) + '%';
+        plot.append(pin);
+        selectors.push(pin);
+      });
+    }
+    step.marks.forEach((mark, index) => {
+      const choice = button((index + 1) + ' · ' + mark.title, () => select(index, true));
+      choice.dataset.figureMark = index;
+      choice.setAttribute('aria-pressed', 'false');
+      choices.append(choice);
+      selectors.push(choice);
+    });
+    if (walk) {
+      choices.append(button('本步总览', () => {
+        stop();
+        selectors.forEach(control => control.setAttribute('aria-pressed', 'false'));
+        showOverview(step);
+        focusCalculation();
+      }));
+    }
+  }
+
+  const stages = host.querySelector('.walk-stages');
+  const jumps = walk ? steps.map((step, index) => {
+    const jump = button((index + 1) + '. ' + step.title, () => advance(index));
+    stages.append(jump);
+    return jump;
+  }) : [];
+  const controls = host.querySelector('.walk-controls');
+  const previous = walk ? button('上一步', () => advance(current - 1, true)) : null;
+  const next = walk ? button('下一步', () => advance(current + 1, true), '') : null;
+  const play = walk ? button('自动演示', togglePlay) : null;
+
+  function stop() {
+    if (timer === null) return;
+    clearInterval(timer);
+    timer = null;
+    play.textContent = '自动演示';
+    play.setAttribute('aria-pressed', 'false');
+  }
+
+  function show(index) {
+    current = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[current];
+    for (const plot of plots) plot.innerHTML = step.svg;
+    showMarks(step);
+    showOverview(step);
+    jumps.forEach((jump, n) => jump.setAttribute('aria-current', n === current ? 'step' : 'false'));
+    previous.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+    host.dataset.step = current + 1;
+  }
+
+  function showOverview(step) {
+    showCalculation(step, '第 ' + (current + 1) + ' / ' + steps.length + ' 步 · ' + step.title);
+  }
+
+  function focusCalculation() {
+    heading.focus({ preventScroll: true });
+    readout.scrollIntoView({ block: 'nearest' });
+  }
+
+  function advance(index, focus = false) {
+    stop();
+    show(index);
+    if (focus) focusCalculation();
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    if (reduced.matches) return;
+    if (current === steps.length - 1) show(0);
+    play.textContent = '暂停演示';
+    play.setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => {
+      show(current + 1);
+      if (current === steps.length - 1) stop();
+    }, 4200);
+  }
+
+  heading.tabIndex = -1;
+  if (walk) {
+    const paging = document.createElement('div');
+    paging.className = 'walk-paging';
+    paging.append(previous, next);
+    const options = document.createElement('div');
+    options.className = 'walk-options';
+    options.append(play, button('回到第一步', () => advance(0, true)));
+    controls.append(paging, options);
+    const motion = () => {
+      if (reduced.matches) stop();
+      play.disabled = reduced.matches;
+    };
+    play.setAttribute('aria-pressed', 'false');
+    play.title = '每步约 4 秒，可随时暂停。';
+    reduced.addEventListener('change', motion);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    window.addEventListener('pagehide', stop);
+    controls.addEventListener('focusin', event => { if (event.target !== play) stop(); });
+    stages.addEventListener('focusin', stop);
+    choices.addEventListener('focusin', stop);
+    for (const plot of plots) plot.addEventListener('focusin', stop);
+    zoom.addEventListener('toggle', () => { if (zoom.open) stop(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); }).observe(host);
+    }
+    motion();
+    show(0);
+  } else {
+    showMarks(steps[0]);
+  }
+  choices.hidden = false;
+  host.querySelector('.figure-tap-hint').hidden = false;
 }
+
+for (const figure of document.querySelectorAll('[data-figure]')) mountFigure(figure);

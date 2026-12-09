@@ -444,7 +444,7 @@
     "lesson": "contrast",
     "index": 2,
     "source": "L̂=−4；SE=√(4/3)≈1.154701<br>tobs=−3.464102；F=tobs²=12<br>P双侧=2P(t₁₂≥|tobs|)≈.004681605<br>95% CI：−4±t.975,12×1.154701<br>=[−6.515876,−1.484124]",
-    "tex": "\\begin{gathered}\\widehat L=-4\\\\ \\mathrm{SE}=\\sqrt{4/3}\\approx1.154701\\\\ t_{\\mathrm{obs}}=-3.464102,\\quad F=t_{\\mathrm{obs}}^2=12\\\\ p=2P(T_{12}\\ge|t_{\\mathrm{obs}}|)\\\\ \\approx0.004681605\\\\ \\mathrm{CI}_{0.95}=-4\\pm t_{0.975,12}(1.154701)\\\\ \\approx[-6.515876,-1.484124]\\end{gathered}",
+    "tex": "\\begin{gathered}\\widehat L=-4\\\\ \\mathrm{SE}=\\sqrt{4/3}\\approx1.154701\\\\ t_{\\mathrm{obs}}=-3.464102\\\\ F=t_{\\mathrm{obs}}^2=12\\\\ p=2P(T_{12}\\ge|t_{\\mathrm{obs}}|)\\\\ \\approx0.004681605\\\\ \\mathrm{CI}_{0.95}=-4\\pm t_{0.975,12}(1.154701)\\\\ \\approx[-6.515876,-1.484124]\\end{gathered}",
     "reading": ""
   },
   {

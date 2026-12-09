@@ -158,5 +158,446 @@
         }
       }
     }
-  }
+  },
+  "09": [
+    {
+      "experiment": "separation-letters",
+      "figures": [
+        "figure-09-lsd",
+        "figure-09-unequal-n-pairwise"
+      ],
+      "challenge": "先猜，再选 B−A，依次切换 LSD 和 Tukey。最后点 C−A，核对哪两组不能共享字母。",
+      "questions": {
+        "p09-06": {
+          "label": "自己给三组分配 Tukey 字母",
+          "review": [
+            "figure-09-lsd",
+            1,
+            2,
+            "核对相邻两对为何共享字母"
+          ],
+          "options": {
+            "0": [
+              "figure-09-lsd",
+              1,
+              1,
+              "区分 LSD 与 Tukey 的两把尺"
+            ],
+            "2": [
+              "figure-09-lsd",
+              1,
+              3,
+              "看最远一对为何不能共享字母"
+            ],
+            "3": [
+              "figure-09-lsd",
+              1,
+              2,
+              "看 B 为什么还要与 A 共享 b"
+            ]
+          }
+        },
+        "p09-05": {
+          "label": "用不等样本量求 Tukey–Kramer 半宽",
+          "review": [
+            "figure-09-unequal-n-pairwise",
+            1,
+            2,
+            "核对 Tukey–Kramer 的尺度"
+          ],
+          "mistakes": [
+            [
+              "figure-09-unequal-n-pairwise",
+              1,
+              3,
+              "看 Tukey 和 LSD 用哪种尺度"
+            ],
+            [
+              "figure-09-unequal-n-pairwise",
+              1,
+              2,
+              "找回半宽公式里的根号 2"
+            ],
+            [
+              "figure-09-unequal-n-pairwise",
+              1,
+              1,
+              "看为什么只代入 A 和 C 的样本量"
+            ]
+          ]
+        }
+      },
+      "experimentLabel": "去实验切换 LSD 和 Tukey",
+      "entryLabel": "LSD / Tukey 学习路线"
+    }
+  ],
+  "14": [
+    {
+      "experiment": "factorial-method-choice",
+      "figures": [
+        "steps-14"
+      ],
+      "challenge": "先选要比较的对象。对照平行线和交叉线，在每个肥量下量一次品种差，再算两次差的变化。",
+      "questions": {
+        "p14-01": {
+          "label": "独立算一次交互作用",
+          "review": [
+            "steps-14",
+            4,
+            3,
+            "看交互怎样从两个简单效应得到"
+          ],
+          "mistakes": [
+            [
+              "steps-14",
+              3,
+              1,
+              "看为什么只算高温的简单效应还不够"
+            ],
+            [
+              "steps-14",
+              4,
+              3,
+              "看差中差的相减顺序"
+            ]
+          ]
+        }
+      },
+      "experimentLabel": "去实验切换平行线和交叉线",
+      "entryLabel": "交互作用学习路线"
+    },
+    {
+      "experiment": "lsmeans-method-choice",
+      "figures": [
+        "figure-14-unbalanced"
+      ],
+      "challenge": "固定四格均值。先恢复均衡配置，再把两个品种的高肥盆数向相反方向调整，比较原始均值差与等权 LSMeans 差。",
+      "questions": {
+        "p14-03": {
+          "label": "计算两个条件等权的 LSMean",
+          "review": [
+            "figure-14-unbalanced",
+            1,
+            2,
+            "看等权边际均值怎么算"
+          ],
+          "mistakes": [
+            [
+              "figure-14-unbalanced",
+              1,
+              1,
+              "看实际人数加权为什么给出 11"
+            ],
+            [
+              "figure-14-unbalanced",
+              1,
+              2,
+              "看等权权重怎样加成 1"
+            ]
+          ]
+        },
+        "p14-08": {
+          "label": "按指定 75% / 25% 的构成比较",
+          "review": [
+            "figure-14-unbalanced",
+            1,
+            3,
+            "看共同目标权重怎样代入"
+          ],
+          "mistakes": [
+            [
+              "figure-14-unbalanced",
+              1,
+              1,
+              "核对原始均值使用的权重"
+            ],
+            [
+              "figure-14-unbalanced",
+              1,
+              3,
+              "看为什么此题用共同目标权重"
+            ],
+            [
+              "figure-14-unbalanced",
+              1,
+              4,
+              "对照两个条件和权重的顺序"
+            ]
+          ]
+        }
+      },
+      "experimentLabel": "去实验改变样本构成",
+      "entryLabel": "LSMeans 学习路线"
+    },
+    {
+      "experiment": "anova-ss-method-choice",
+      "figures": [
+        "figure-14-unbalanced-ss-hypotheses"
+      ],
+      "challenge": "逐项选 Type I、II、III，先说出比较对象，再交换 A 和 B 的进入顺序。对照 A、B 两行和交互作用那一行。",
+      "questions": {
+        "p14-09": {
+          "label": "判断 Type I、II、III 各在检验什么",
+          "review": [
+            "figure-14-unbalanced-ss-hypotheses",
+            1,
+            3,
+            "核对这三类检验的比较对象"
+          ],
+          "options": {
+            "0": [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              1,
+              "看哪一类平方和跟随进入顺序"
+            ],
+            "1": [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              2,
+              "看 Type II 具体比较哪两个模型"
+            ],
+            "3": [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              3,
+              "看 Type III 为什么比等权边际"
+            ]
+          }
+        },
+        "p14-05": {
+          "label": "把 Type II 平方和换算成 F",
+          "review": [
+            "figure-14-unbalanced-ss-hypotheses",
+            1,
+            4,
+            "核对完整模型误差分母"
+          ],
+          "mistakes": [
+            [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              5,
+              "看为什么分母用完整模型 MSE"
+            ],
+            [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              2,
+              "看 Type II A 的起点为何是 B"
+            ],
+            [
+              "figure-14-unbalanced-ss-hypotheses",
+              1,
+              4,
+              "看如何把平方和换成 F"
+            ]
+          ]
+        }
+      },
+      "experimentLabel": "去实验交换因素顺序",
+      "entryLabel": "Type I / II / III 学习路线"
+    }
+  ],
+  "01": [
+    {
+      "lab": "summary",
+      "figures": [
+        "figure-01-boxplot"
+      ],
+      "challenge": "载入 [2,3,4,12]，切换 type 7 和 Tukey hinges。看看 12 是否越过围栏，再区分围栏与实际须端点。",
+      "questions": {
+        "p01-03": {
+          "label": "按指定规则求上内围栏",
+          "review": [
+            "figure-01-boxplot",
+            1,
+            1,
+            "看上围栏如何从 Q₃ 与 IQR 算出"
+          ],
+          "mistakes": [
+            [
+              "figure-01-boxplot",
+              1,
+              1,
+              "区分上围栏和上须端点"
+            ],
+            [
+              "figure-01-boxplot",
+              1,
+              3,
+              "看上下半组中位数与 R 插值的区别"
+            ]
+          ]
+        }
+      },
+      "entryLabel": "箱线图学习路线"
+    }
+  ],
+  "04": [
+    {
+      "lab": "probability",
+      "figures": [
+        "figure-04-binomial"
+      ],
+      "challenge": "把 n、p、k 调到 12、0.25、3，切换单点和左尾，看看图中亮起一根柱还是多根柱。",
+      "questions": {
+        "p04-03": {
+          "label": "从恰好三次成功求概率",
+          "review": [
+            "figure-04-binomial",
+            1,
+            2,
+            "看单点概率如何累加所有顺序"
+          ],
+          "mistakes": [
+            [
+              "figure-04-binomial",
+              1,
+              1,
+              "看一条顺序为什么还要乘组合数"
+            ],
+            [
+              "figure-04-binomial",
+              1,
+              2,
+              "区分期望次数与指定次数的概率"
+            ],
+            [
+              "figure-04-binomial",
+              1,
+              3,
+              "看恰好与至多的区别"
+            ]
+          ]
+        }
+      },
+      "entryLabel": "二项概率学习路线"
+    }
+  ],
+  "05": [
+    {
+      "lab": "inference",
+      "figures": [
+        "steps-05"
+      ],
+      "challenge": "保留右尾门槛。移动真实均值，观察备择曲线的左侧漏检区域和右侧功效如何此消彼长。",
+      "questions": {
+        "p05-04": {
+          "label": "求真实均值升高时的漏检概率",
+          "review": [
+            "steps-05",
+            4,
+            1,
+            "看真实均值下的漏检区域"
+          ],
+          "mistakes": [
+            [
+              "steps-05",
+              4,
+              2,
+              "区分右侧功效与左侧漏检"
+            ],
+            [
+              "steps-05",
+              3,
+              2,
+              "看为何要在真实均值曲线上算"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "06": [
+    {
+      "lab": "paired",
+      "figures": [
+        "steps-06"
+      ],
+      "challenge": "切换原配对、整行反序、只反转 B 列。对照哪些操作保留同一个单位的前后差。",
+      "questions": {
+        "p06-03": {
+          "label": "用五个独立差求配对 t",
+          "review": [
+            "steps-06",
+            4,
+            2,
+            "看配对差的标准误怎样算"
+          ],
+          "mistakes": [
+            [
+              "steps-06",
+              4,
+              2,
+              "区分差值 SD 和平均差 SE"
+            ],
+            [
+              "steps-06",
+              4,
+              3,
+              "看样本量为什么是五对"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "07": [
+    {
+      "lab": "variance",
+      "figures": [
+        "steps-07"
+      ],
+      "challenge": "先点较小的卡方除数，再点较大的。改变样本方差，追踪两个除数分别落到方差区间的哪一端。",
+      "questions": {
+        "p07-01": {
+          "label": "算总体方差的区间下限",
+          "review": [
+            "steps-07",
+            3,
+            1,
+            "看较大分位点怎样给出方差下限"
+          ],
+          "mistakes": [
+            [
+              "steps-07",
+              3,
+              1,
+              "看取倒数后为什么上下界交换"
+            ],
+            [
+              "steps-07",
+              2,
+              3,
+              "看分子为什么用 n−1"
+            ]
+          ]
+        },
+        "p07-02": {
+          "label": "把方差上限换成标准差上限",
+          "review": [
+            "steps-07",
+            4,
+            2,
+            "看标准差上界怎样开平方"
+          ],
+          "mistakes": [
+            [
+              "steps-07",
+              4,
+              2,
+              "看平方单位怎样还原成原单位"
+            ],
+            [
+              "steps-07",
+              4,
+              1,
+              "核对开平方后哪个端点是下限"
+            ]
+          ]
+        }
+      }
+    }
+  ]
 }

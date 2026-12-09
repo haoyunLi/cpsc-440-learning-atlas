@@ -319,7 +319,11 @@ for (const host of document.querySelectorAll('[data-lab]')) {
   builders[kind](body);
   const route = host.nextElementSibling;
   if (route?.dataset.labPractice === kind) {
-    const resultSelector = {anova: '[data-anov-f-ratio]', design: '.readout', regression: '[data-reg-result]'}[kind];
+    const resultSelector = {
+      summary: '[data-box-result]', probability: '[data-binom-result]', inference: '.readout',
+      paired: '[data-pair-inference]', variance: '[data-variance-formula]',
+      anova: '[data-anov-f-ratio]', design: '.readout', regression: '[data-reg-result]',
+    }[kind];
     const result = resultSelector && $(resultSelector, body);
     if (result) result.after(route);
   }

@@ -579,6 +579,9 @@ function mount(root) {
     <div class="mc-evidence" aria-live="polite"></div>
     <details class="mc-derivation"><summary>③ 展开 LaTeX 推导与结论</summary><div class="mc-calculation"></div></details></div>`;
   const get = cls => ui.querySelector('.mc-'+cls);
+  const task = root.querySelector('[data-lab-task]');
+  const practice = root.querySelector('[data-lab-practice]');
+  if (practice) get('output').append(practice);
   const ranges = [...ui.querySelectorAll('[data-mc-range]')];
   const initialView = () => c.presets ? [...c.presets[0]] : 0;
   let scenario = 0, view = initialView(), solved = false;
@@ -644,6 +647,7 @@ function mount(root) {
     draw(true);
   }));
   reset();
+  if (task) root.querySelector('.mc-static').before(task);
   root.querySelector('.mc-static').before(ui);
 }
 if (typeof document !== 'undefined') document.querySelectorAll('[data-method-case]').forEach(mount);

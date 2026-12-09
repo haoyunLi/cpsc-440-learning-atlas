@@ -2,10 +2,13 @@
 from collections import defaultdict
 import json
 from urllib.parse import urlencode
+from lesson_outline import collect_ids
 
 
 def load_routes(root, chapters, figures, walks, notes, questions):
-    routes = json.loads((root / 'content/learning-routes.json').read_text())
+    routes = defaultdict(list)
+    for cid, entries in json.loads((root / 'content/learning-routes.json').read_text()).items():
+        routes[cid].extend(entries if isinstance(entries, list) else [entries])
     questions = {question['id']: question for question in questions}
     targets = {c['id']: {l['id']: None for l in c['lessons']} for c in chapters}
     for figure in figures:
@@ -17,13 +20,20 @@ def load_routes(root, chapters, figures, walks, notes, questions):
     review_links = {}
     retry_points = defaultdict(list)
 
-    for cid, route in routes.items():
-        if route['lab'] != labs[cid] or any(not targets[cid][target] for target in route['figures']):
+    chapter_markup = {c['id']: ''.join(l['body'] for l in c['lessons']) for c in chapters}
+    for cid, route in ((cid, route) for cid, group in routes.items() for route in group):
+        if 'lab' in route:
+            valid_lab = route['lab'] == labs[cid]
+        else:
+            valid_lab = route['experiment'] in collect_ids(chapter_markup[cid])
+        if not valid_lab or any(not targets[cid][target] for target in route['figures']):
             raise ValueError(f'Invalid experiment route for chapter {cid}')
         for qid, source in route['questions'].items():
             question = questions[qid]
             if question['chapter'] != cid:
                 raise ValueError(f'Question {qid} belongs to a different chapter')
+            if qid in review_links:
+                raise ValueError(f'Question {qid} appears on multiple routes')
 
             def link(entry):
                 target, step, point, label = entry

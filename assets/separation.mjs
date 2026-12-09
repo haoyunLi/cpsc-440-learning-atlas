@@ -26,6 +26,8 @@ export function separationExample(method) {
 }
 
 export function mountSeparation(root) {
+  const task = root.querySelector('[data-lab-task]');
+  const practice = root.querySelector('[data-lab-practice]');
   const percentage = x => (10 * x) + '%';
   const initial = separationExample('lsd');
   const rows = initial.comparisons.map(({ i, j, gap }, index) => `
@@ -73,6 +75,8 @@ export function mountSeparation(root) {
   const threshold = root.querySelector('[data-sep-threshold]');
   const readout = root.querySelector('[data-sep-readout]');
   const equation = root.querySelector('[data-sep-equation]');
+  if (task) root.prepend(task);
+  if (practice) readout.after(practice);
   let method = 'lsd', index = 0;
 
   function render() {

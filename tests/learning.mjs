@@ -56,6 +56,12 @@ const linkCases = [
   ['p11-02', '5.273', 'figure-11-prediction', '2'],
   ['p11-10', '0', 'figure-11-prediction', '3'],
   ['p11-10', '3', 'figure-11-prediction', '4'],
+  ['p09-05', '3.92', 'figure-09-unequal-n-pairwise', '3'],
+  ['p09-05', '6.75', 'figure-09-unequal-n-pairwise', '2'],
+  ['p14-05', '17.97', 'figure-14-unbalanced-ss-hypotheses', '5'],
+  ['p14-05', '7.26', 'figure-14-unbalanced-ss-hypotheses', '2'],
+  ['p14-05', '41.61', 'figure-14-unbalanced-ss-hypotheses', '4'],
+  ['p14-09', '3', 'figure-14-unbalanced-ss-hypotheses', '3'],
 ];
 for (const [id, raw, target, point] of linkCases) {
   const link = reviewLink(grading[id], raw);
@@ -70,4 +76,15 @@ for (const [id, raw, target, point] of linkCases) {
   assert.equal(reviewLink(grading[id], String(grading[id].answer)), null, id);
 }
 assert.equal(reviewLink(grading['p06-04'], '100'), null);
+const routed = questions.filter(q => grading[q.id].reviewLinks);
+assert.equal(new Set(routed.map(q => q.chapter)).size, 10);
+for (const q of routed) {
+  const {default: fallback, mistakes, options} = grading[q.id].reviewLinks;
+  for (const value of [fallback, ...mistakes, ...Object.values(options)]) {
+    const url = new URL(value.href, new URL('../practice.html', import.meta.url));
+    const chapter = readFileSync(url, 'utf8');
+    assert.ok(chapter.includes(`id="${url.hash.slice(1)}"`), q.id);
+    assert.ok(chapter.includes(`data-retry-question="${q.id}"`), q.id);
+  }
+}
 console.log(`${questions.length} practice records validated, including targeted review links, rounded wrong answers and invalid-answer handling.`);

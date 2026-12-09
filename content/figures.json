@@ -145,5 +145,33 @@
     "title": "还用同一批观测，省略区组后误差怎么算？",
     "caption": "正文的 3 处理 × 4 区组算例。两根横条共用平方和刻度。保留区组时，误差由剩余波动构成；忽略区组时，原来由区组解释的平方和也进入误差。",
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 290\" role=\"img\" aria-label=\"保留区组时误差平方和为 8，自由度为 6。省略区组时误差平方和为 8 加 60，自由度为 9。\"><g font-family=\"sans-serif\" font-size=\"22\" fill=\"#183a37\"><text x=\"55\" y=\"41\">保留区组 · Error df = 6</text><rect x=\"55\" y=\"61\" width=\"64\" height=\"33\" fill=\"#086f68\"/><text x=\"111\" y=\"86\">SSE = 8</text><text x=\"55\" y=\"150\">省略区组 · Error df = 9</text><rect x=\"55\" y=\"172\" width=\"64\" height=\"33\" fill=\"#086f68\"/><rect x=\"119\" y=\"172\" width=\"480\" height=\"33\" fill=\"#a35842\"/><text x=\"359\" y=\"197\" text-anchor=\"middle\" fill=\"#fff\">区组 SS = 60</text><text x=\"55\" y=\"248\">8 + 60 = 68</text></g></svg>"
+  },
+  {
+    "chapter": "09",
+    "lesson": "lsd",
+    "title": "同一个 4 厘米，换一把尺怎么判？",
+    "caption": "A、B、C 均值为 12、16、20 厘米。两把门槛尺和两个差值 4、8 共用 0 到 10 厘米的轴。",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 320\" role=\"img\" aria-label=\"A、B、C 均值为 12、16、20 厘米。两把门槛尺和两个差值 4、8 共用 0 到 10 厘米的轴。\"><g font-family=\"sans-serif\" font-size=\"23\" fill=\"#183a37\"><text x=\"50\" y=\"39\">Fisher LSD　3.918</text><text x=\"360\" y=\"39\">Tukey W　4.836</text><line x1=\"50\" y1=\"270\" x2=\"630\" y2=\"270\" stroke=\"#50655f\"/><path d=\"M277.25 55V250\" stroke=\"#086f68\" stroke-width=\"3\"/><path d=\"M330.49 55V250\" stroke=\"#9a472e\" stroke-width=\"3\" stroke-dasharray=\"6 4\"/><rect x=\"50\" y=\"112\" width=\"232\" height=\"30\" fill=\"#b9d9cc\"/><rect x=\"50\" y=\"198\" width=\"464\" height=\"30\" fill=\"#b9d9cc\"/><text x=\"60\" y=\"104\">B − A、C − B</text><text x=\"59\" y=\"222\">C − A</text><text x=\"50\" y=\"303\">0</text><text x=\"270\" y=\"303\">4</text><text x=\"503\" y=\"303\">8</text><text x=\"569\" y=\"303\">10 cm</text></g></svg>"
+  },
+  {
+    "chapter": "09",
+    "lesson": "unequal-n-pairwise",
+    "title": "两组样本量不同，半宽从哪里来？",
+    "caption": "C 和 A 各有自己的样本量；左边是两个均值的误差贡献，右边是合成的 Tukey–Kramer 半宽。",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 320\" role=\"img\" aria-label=\"C 和 A 各有自己的样本量；左边是两个均值的误差贡献，右边是合成的 Tukey–Kramer 半宽。\"><g font-family=\"sans-serif\" font-size=\"23\" fill=\"#183a37\"><text x=\"50\" y=\"47\">A · n=4</text><text x=\"50\" y=\"149\">C · n=8</text><rect x=\"50\" y=\"63\" width=\"210\" height=\"38\" fill=\"#086f68\"/><rect x=\"50\" y=\"165\" width=\"105\" height=\"38\" fill=\"#a35842\"/><text x=\"340\" y=\"91\">差值 SE → 除以 √2</text><text x=\"340\" y=\"190\">乘 q → 半宽</text><text x=\"230\" y=\"278\">t 尺与 q 尺</text></g></svg>"
+  },
+  {
+    "chapter": "14",
+    "lesson": "unbalanced-ss-hypotheses",
+    "title": "同一份不平衡数据，A 行在比什么？",
+    "caption": "前三行说明 A 的三种检验。最后一行是各项共用的完整模型误差。图解用正文 2×2 小例，实验用另一个 3×2 例。",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 320\" role=\"img\" aria-label=\"前三行说明 A 的三种检验。最后一行是各项共用的完整模型误差。图解用正文 2×2 小例，实验用另一个 3×2 例。\"><g font-family=\"sans-serif\" font-size=\"23\" fill=\"#183a37\"><path d=\"M25 85H655M25 153H655M25 221H655\" stroke=\"#ccd6cf\"/><text x=\"30\" y=\"60\">I</text><text x=\"175\" y=\"60\">随顺序加入 A</text><text x=\"30\" y=\"128\">II</text><text x=\"175\" y=\"128\">B → A+B</text><text x=\"30\" y=\"196\">III</text><text x=\"175\" y=\"196\">完整模型中的等权边际</text><text x=\"30\" y=\"264\">分母</text><text x=\"175\" y=\"264\">SS ÷ df → F</text><text x=\"418\" y=\"264\">完整 MSE</text></g></svg>"
+  },
+  {
+    "chapter": "04",
+    "lesson": "binomial",
+    "title": "恰好三次成功，哪些情况要数进去？",
+    "caption": "独立做 12 次，每次成功概率 0.25。示意图分清一条顺序、恰好三次和累计结果。",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 320\" role=\"img\" aria-label=\"独立做 12 次，每次成功概率 0.25。示意图分清一条顺序、恰好三次和累计结果。\"><g font-family=\"sans-serif\" font-size=\"23\" fill=\"#183a37\"><path d=\"M30 113H650M30 198H650\" stroke=\"#ccd6cf\"/><text x=\"45\" y=\"65\">一条顺序</text><text x=\"310\" y=\"65\">✓ ✓ ✓ × × …</text><text x=\"45\" y=\"150\">恰好 3 次</text><text x=\"310\" y=\"150\">选择 3 个成功位置</text><text x=\"45\" y=\"235\">至多 3 次</text><text x=\"310\" y=\"235\">0、1、2、3 一起算</text></g></svg>"
   }
 ]

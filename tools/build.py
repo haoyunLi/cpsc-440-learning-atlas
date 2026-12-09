@@ -23,19 +23,33 @@ for question in practice_questions:
 def esc(s):return html.escape(s,quote=True)
 def version(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()[:10]
 def after_figure(cid,figure_id):
- route=routes.get(cid)
- if not route or figure_id not in route['figures']:return ''
- return f'<nav class="learning-route" aria-label="接着操作实验"><a class="action" href="#lab-{route["lab"]}">去实验调参 →</a><span>调完可以直接做同类题。</span></nav>'
+ links=[]
+ for route in routes[cid]:
+  if figure_id not in route['figures']:continue
+  anchor='lab-'+route['lab'] if 'lab' in route else route['experiment']
+  links.append(f'<a class="action" href="#{anchor}">{esc(route.get("experimentLabel","去实验调参"))} →</a>')
+ return f'<nav class="learning-route" aria-label="接着操作实验">{"".join(links)}</nav>' if links else ''
 def retry_nav(cid,target):
  questions=retry_points[cid,target]
  if not questions:return ''
  links=''.join(f'<a class="action" href="../practice.html#{qid}" data-retry-question="{qid}" hidden>回到刚才的题，重新作答 →</a>' for qid in questions)
  return f'<nav class="learning-route retry-route" aria-label="回到练习" hidden>{links}</nav>'
-def after_lab(cid):
- route=routes.get(cid)
- if not route:return ''
+def after_lab(route):
  links=''.join(f'<a class="{"action" if i==0 else ""}" href="../practice.html#{qid}">{esc(q["label"])} →</a>' for i,(qid,q) in enumerate(route['questions'].items()))
- return f'<nav class="learning-route lab-practice-route" data-lab-practice="{route["lab"]}" aria-label="同类型练习"><p>用练习题给的新数据，再算一遍。</p>{links}<a href="#{route["figures"][0]}">回看正文图解</a></nav>'
+ key=route.get('lab',route.get('experiment'))
+ return f'<nav class="learning-route lab-practice-route" data-lab-practice="{key}" aria-label="同类型练习"><p>用同样的方法，独立试一题。</p>{links}<a href="#{route["figures"][0]}">回看正文图解</a></nav>'
+def lab_task(route):
+ return f'<p class="lab-route-task" data-lab-task><b>试一试</b> {esc(route["challenge"])}</p>'
+def chapter_route_links(cid):
+ return ''.join(f'<a href="#{r["figures"][0]}">{esc(r["entryLabel"])}</a>' for r in routes[cid] if 'entryLabel' in r)
+def embedded_routes(body,cid):
+ for route in routes[cid]:
+  anchor=route.get('experiment')
+  if not anchor:continue
+  # The separation experiment owns its ID. Method case headings label their own section.
+  pattern=rf'(<(?:section|div)\b[^>]*(?:\bid|aria-labelledby)="{re.escape(anchor)}"[^>]*>)'
+  body=re.sub(pattern,lambda match: match[1]+lab_task(route)+after_lab(route),body,count=1)
+ return body
 def diagram_scene(svg):
  return f'<div class="scene"><div class="plot-surface">{svg}</div></div>'
 def diagram_zoom(svg,label):
@@ -151,7 +165,7 @@ for i,c in enumerate(ch):
  article+=stories[c['id']]
  search.append({'chapter':c['title'],'title':story_metadata[c['id']]['title'],'text':re.sub('<[^>]+>',' ',stories[c['id']].split('<script')[0]),'url':f'chapters/{c["id"]}.html#intuition'})
  walk_id=next(w['id'] for w in walks if w['chapter']==c['id'])
- article+=f'<section class="chapter-study"><p>学 → 试 → 做 → 讲：读完一节，先用自己的话解释，再调整实验参数，最后独立做题。</p><nav aria-label="本章学习工具"><a href="#{walk_id}">点图看推导</a><a href="../practice.html?chapter={c["id"]}">本章练习与逐步解析</a><a href="../labs.html">交互工作台</a><a href="../handbook.html#notation">公式读法</a><a href="../handbook.html#method-map">方法速查</a><a href="../resources.html?chapter={c["id"]}">辅助资源</a></nav></section>'
+ article+=f'<section class="chapter-study"><p>学 → 试 → 做 → 讲：读完一节，先用自己的话解释，再调整实验参数，最后独立做题。</p><nav aria-label="本章学习工具"><a href="#{walk_id}">点图看推导</a>{chapter_route_links(c["id"])}<a href="../practice.html?chapter={c["id"]}">本章练习与逐步解析</a><a href="../labs.html">交互工作台</a><a href="../handbook.html#notation">公式读法</a><a href="../handbook.html#method-map">方法速查</a><a href="../resources.html?chapter={c["id"]}">辅助资源</a></nav></section>'
  article+='<details class="learning-goals"><summary>这一单元，学到什么程度才算掌握？</summary><ul>'+''.join('<li>'+esc(goal)+'</li>' for goal in goals[c['id']])+'</ul><p class="status">先不看答案完成本章练习，并能解释所用条件；标记已读只记录阅读，不等于掌握。</p></details>'
  for lesson_index,l in enumerate(c['lessons']):
   # Normalize intentional code line breaks from the authored JSON.
@@ -169,11 +183,11 @@ for i,c in enumerate(ch):
   next_link=f'<a href="#{next_lesson["id"]}">下一节：{esc(next_lesson["title"])} →</a>' if next_lesson else ''
   if l['id']==positions[c['id']]:next_link=f'<a href="#lab-{c["sim"]}">接着操作本章实验 →</a>'
   lesson_tools=f'<nav class="lesson-tools" aria-label="本节阅读导航"><a href="#chapter-navigation">↑ 返回章节与本页目录</a>{next_link}</nav>'
-  article+=f'<section class="lesson" id="{l["id"]}"><h2>{esc(l["title"])}</h2>{outline}{body}{retry_nav(c["id"],l["id"])}{lesson_figures[l["id"]]}{practice_nav}{lesson_tools}</section>'
+  article+=f'<section class="lesson" id="{l["id"]}"><h2>{esc(l["title"])}</h2>{outline}{embedded_routes(body,c["id"])}{retry_nav(c["id"],l["id"])}{lesson_figures[l["id"]]}{practice_nav}{lesson_tools}</section>'
   if l['id']==positions[c['id']]:
-   challenge=routes.get(c['id'],{}).get('challenge')
-   task=f'<p class="lab-route-task" data-lab-task><b>试一试</b> {esc(challenge)}</p>' if challenge else ''
-   article+=f'<section class="lab" id="lab-{c["sim"]}" data-lab="{c["sim"]}" aria-label="{esc(c["en"])} 交互实验">{task}<p>启用 JavaScript 后可调整参数。完整推导与 worked examples 可直接阅读正文。</p></section>{after_lab(c["id"])}'
+   route=next((r for r in routes[c['id']] if 'lab' in r),None)
+   task=lab_task(route) if route else ''
+   article+=f'<section class="lab" id="lab-{c["sim"]}" data-lab="{c["sim"]}" aria-label="{esc(c["en"])} 交互实验">{task}<p>启用 JavaScript 后可调整参数。完整推导与 worked examples 可直接阅读正文。</p></section>{after_lab(route) if route else ""}'
    if next_lesson:article+=f'<nav class="lesson-tools" aria-label="实验之后继续阅读"><a href="#chapter-navigation">↑ 返回章节与本页目录</a><a href="#{next_lesson["id"]}">继续下一节：{esc(next_lesson["title"])} →</a></nav>'
   search.append({'chapter':c['title'],'title':l['title'],'text':re.sub('<[^>]+>',' ',body),'url':f'chapters/{c["id"]}.html#{l["id"]}'})
   search.extend({'chapter':f'Ch {c["id"]} · {c["title"]} › {l["title"]}','title':s['title'],'text':s['text'],'url':f'chapters/{c["id"]}.html#{s["id"]}'} for s in subtopics)

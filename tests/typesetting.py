@@ -85,4 +85,4 @@ assert sum('latex' in s for q in PRACTICE for s in q['steps'])==262
 assert doc.maths==262+sum('promptLatex' in q for q in PRACTICE)
 for q in PRACTICE:
     assert 'readQuestion' in q
-print('134 chapter and auxiliary bindings, 40 staged formulas, 30 annotated figures, 262 solution formulas, inline MathML and local math fonts passed.')
+print(f'134 chapter and auxiliary bindings, 40 staged formulas, {len(figure_svgs)} annotated figures, 262 solution formulas, inline MathML and local math fonts passed.')

@@ -2,6 +2,7 @@ from pathlib import Path
 import json,re,html,hashlib
 from r_examples import add_r_downloads
 from lesson_outline import collect_ids, enrich_lesson, render_outline
+from learning_routes import load_routes
 from math_typesetting import FIGURE_NOTES, typeset_equations, validate_sources, story_sections, math_panel
 root=Path(__file__).resolve().parents[1]; ch=sum([json.loads((root/f'content/part{i}.json').read_text()) for i in range(1,4)],[])
 for addition in json.loads((root/'content/deepening.json').read_text()) if (root/'content/deepening.json').exists() else []:
@@ -15,11 +16,26 @@ figs=json.loads((root/'content/figures.json').read_text())
 walks=json.loads((root/'content/walkthroughs.json').read_text())
 practice_questions=json.loads((root/'content/practice.json').read_text())
 practice_links=json.loads((root/'content/practice-links.json').read_text())
+routes,review_links,retry_points=load_routes(root,ch,figs,walks,FIGURE_NOTES,practice_questions)
 practice_by_lesson={}
 for question in practice_questions:
  practice_by_lesson.setdefault((question['chapter'],practice_links[question['id']]),[]).append(question)
 def esc(s):return html.escape(s,quote=True)
 def version(path):return hashlib.sha256((root/path).read_bytes()).hexdigest()[:10]
+def after_figure(cid,figure_id):
+ route=routes.get(cid)
+ if not route or figure_id not in route['figures']:return ''
+ return f'<nav class="learning-route" aria-label="接着操作实验"><a class="action" href="#lab-{route["lab"]}">去实验调参 →</a><span>调完可以直接做同类题。</span></nav>'
+def retry_nav(cid,target):
+ questions=retry_points[cid,target]
+ if not questions:return ''
+ links=''.join(f'<a class="action" href="../practice.html#{qid}" data-retry-question="{qid}" hidden>回到刚才的题，重新作答 →</a>' for qid in questions)
+ return f'<nav class="learning-route retry-route" aria-label="回到练习" hidden>{links}</nav>'
+def after_lab(cid):
+ route=routes.get(cid)
+ if not route:return ''
+ links=''.join(f'<a class="{"action" if i==0 else ""}" href="../practice.html#{qid}">{esc(q["label"])} →</a>' for i,(qid,q) in enumerate(route['questions'].items()))
+ return f'<nav class="learning-route lab-practice-route" data-lab-practice="{route["lab"]}" aria-label="同类型练习"><p>用练习题给的新数据，再算一遍。</p>{links}<a href="#{route["figures"][0]}">回看正文图解</a></nav>'
 def diagram_scene(svg):
  return f'<div class="scene"><div class="plot-surface">{svg}</div></div>'
 def diagram_zoom(svg,label):
@@ -43,7 +59,8 @@ def teaching_figures(cid,lid):
   if (f['chapter'],f['lesson'])!=(cid,lid):continue
   key=f'{cid}-{lid}'
   notes=FIGURE_NOTES[key]
-  out+=f'<figure class="teaching-figure" id="figure-{key}" data-figure><h3>{esc(f["title"])}</h3>{figure_hint}{diagram_scene(f["svg"])}{figure_readout()}{figure_choices}<figcaption>{esc(html.unescape(f["caption"]))}</figcaption>{diagram_zoom(f["svg"],"放大教学图")}<details class="figure-transcript"><summary>图中数据与公式</summary><ul>{figure_notes(notes[0]["marks"])}</ul></details>{figure_config(notes)}</figure>'
+  figure_id='figure-'+key
+  out+=f'<figure class="teaching-figure" id="{figure_id}" data-figure><h3>{esc(f["title"])}</h3>{figure_hint}{diagram_scene(f["svg"])}{figure_readout()}{retry_nav(cid,figure_id)}{figure_choices}<figcaption>{esc(html.unescape(f["caption"]))}</figcaption>{diagram_zoom(f["svg"],"放大教学图")}<details class="figure-transcript"><summary>图中数据与公式</summary><ul>{figure_notes(notes[0]["marks"])}</ul></details>{after_figure(cid,figure_id)}{figure_config(notes)}</figure>'
  for w in walks:
   if (w['chapter'],w['lesson'])!=(cid,lid):continue
   frames=[dict(title=f['title'],why=html.unescape(f['caption']),latex=f['latex'],svg=f['svg'],**note)
@@ -51,7 +68,7 @@ def teaching_figures(cid,lid):
   first=frames[0]
   steps=''.join(f'<li><p><b>{esc(f["title"])}</b></p>{figure_data(f["data"])}{math_panel(f["latex"])}<p>{esc(f["why"])}</p><details><summary>查看图中各项</summary><ul>{figure_notes(f["marks"])}</ul></details></li>' for f in frames)
   readout=figure_readout(first['title'],first['data'],first['latex'],first['why'])
-  out+=f'<figure class="teaching-figure walkthrough" id="{esc(w["id"])}" data-walkthrough="{w["id"]}" data-figure><h3>{esc(w["title"])}</h3><p class="figure-intro">{esc(w["description"])}</p><div class="walk-stages" role="group" aria-label="选择要看的图解步骤"></div>{figure_hint}{diagram_scene(first["svg"])}<figcaption>{readout}</figcaption><div class="walk-controls"></div>{figure_choices}{diagram_zoom(first["svg"],"放大分步图")}<details class="figure-transcript"><summary>阅读全部 {len(frames)} 个步骤</summary><ol>{steps}</ol></details>{figure_config(frames)}</figure>'
+  out+=f'<figure class="teaching-figure walkthrough" id="{esc(w["id"])}" data-walkthrough="{w["id"]}" data-figure><h3>{esc(w["title"])}</h3><p class="figure-intro">{esc(w["description"])}</p><div class="walk-stages" role="group" aria-label="选择要看的图解步骤"></div>{figure_hint}{diagram_scene(first["svg"])}<figcaption>{readout}</figcaption>{retry_nav(cid,w["id"])}<div class="walk-controls"></div>{after_figure(cid,w["id"])}{figure_choices}{diagram_zoom(first["svg"],"放大分步图")}<details class="figure-transcript"><summary>阅读全部 {len(frames)} 个步骤</summary><ol>{steps}</ol></details>{figure_config(frames)}</figure>'
  return out
 def header(prefix='./'):
  links=''.join(f'<a href="{prefix}{url}">{label}</a>' for url,label in [('index.html#path','学习路径'),('practice.html','练习工坊'),('labs.html','交互实验'),('handbook.html','自学手册'),('resources.html','辅助资源')])
@@ -152,9 +169,11 @@ for i,c in enumerate(ch):
   next_link=f'<a href="#{next_lesson["id"]}">下一节：{esc(next_lesson["title"])} →</a>' if next_lesson else ''
   if l['id']==positions[c['id']]:next_link=f'<a href="#lab-{c["sim"]}">接着操作本章实验 →</a>'
   lesson_tools=f'<nav class="lesson-tools" aria-label="本节阅读导航"><a href="#chapter-navigation">↑ 返回章节与本页目录</a>{next_link}</nav>'
-  article+=f'<section class="lesson" id="{l["id"]}"><h2>{esc(l["title"])}</h2>{outline}{body}{lesson_figures[l["id"]]}{practice_nav}{lesson_tools}</section>'
+  article+=f'<section class="lesson" id="{l["id"]}"><h2>{esc(l["title"])}</h2>{outline}{body}{retry_nav(c["id"],l["id"])}{lesson_figures[l["id"]]}{practice_nav}{lesson_tools}</section>'
   if l['id']==positions[c['id']]:
-   article+=f'<section class="lab" id="lab-{c["sim"]}" data-lab="{c["sim"]}" aria-label="{esc(c["en"])} 交互实验"><p>启用 JavaScript 后可调整参数。完整推导与 worked examples 可直接阅读正文。</p></section>'
+   challenge=routes.get(c['id'],{}).get('challenge')
+   task=f'<p class="lab-route-task" data-lab-task><b>试一试</b> {esc(challenge)}</p>' if challenge else ''
+   article+=f'<section class="lab" id="lab-{c["sim"]}" data-lab="{c["sim"]}" aria-label="{esc(c["en"])} 交互实验">{task}<p>启用 JavaScript 后可调整参数。完整推导与 worked examples 可直接阅读正文。</p></section>{after_lab(c["id"])}'
    if next_lesson:article+=f'<nav class="lesson-tools" aria-label="实验之后继续阅读"><a href="#chapter-navigation">↑ 返回章节与本页目录</a><a href="#{next_lesson["id"]}">继续下一节：{esc(next_lesson["title"])} →</a></nav>'
   search.append({'chapter':c['title'],'title':l['title'],'text':re.sub('<[^>]+>',' ',body),'url':f'chapters/{c["id"]}.html#{l["id"]}'})
   search.extend({'chapter':f'Ch {c["id"]} · {c["title"]} › {l["title"]}','title':s['title'],'text':s['text'],'url':f'chapters/{c["id"]}.html#{s["id"]}'} for s in subtopics)
@@ -185,7 +204,7 @@ about=about.replace('</main>',coverage_html+'</main>')
 print('Built',len(ch),'chapters,',sum(len(c['lessons']) for c in ch),'lessons, 10 intuition stories and',len(search)-sum(len(c['lessons']) for c in ch)-len(stories),'subsection search entries')
 
 from build_learning import build_learning
-search.extend(build_learning(root,ch,doc,esc))
+search.extend(build_learning(root,ch,doc,esc,review_links))
 from build_case import build_case
 search.extend(build_case(root,doc,esc))
 (root/'search.json').write_text(json.dumps(search,ensure_ascii=False))

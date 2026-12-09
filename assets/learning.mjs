@@ -58,10 +58,24 @@ export function answerFeedback(question, raw) {
   const explanation = question.type === 'choice' ? question.optionExplanations?.[value] : '';
   if (result.correct) return `答对了。${explanation || '再解释一次为什么用这个方法，并对照完整推导检查思路。'}`;
   if (explanation) return `这个选项不符合题意。${explanation} 这道题已进入“待复习”。`;
-  const mistake = question.commonMistakes?.find(m => Math.abs(value - m.value) <= m.tolerance + Number.EPSILON * Math.max(1, Math.abs(value)));
+  const mistake = question.commonMistakes?.[matchingMistake(question, value)];
   if (mistake) return `${mistake.feedback} 可以修改答案后再检查；这道题已进入“待复习”。`;
   if (question.integer && !Number.isInteger(value)) return '这道题要求整数。若在规划样本量，先按要求向上取整；若在计算自由度，检查独立信息与估计参数的数量。';
   return '还不一致。核查参数、方向、df、单位与允许误差，再打开提示或逐步解析。这道题已进入“待复习”。';
+}
+
+function matchingMistake(question, value) {
+  return question.commonMistakes?.findIndex(m => Math.abs(value - m.value) <= m.tolerance + Number.EPSILON * Math.max(1, Math.abs(value)));
+}
+
+export function reviewLink(question, raw) {
+  const routes = question.reviewLinks;
+  if (!routes) return null;
+  const {valid, correct} = gradeAnswer(question, raw);
+  if (!valid || correct) return null;
+  const value = Number(String(raw).trim().replace(/−/g, '-'));
+  const link = question.type === 'choice' ? routes.options[value] : routes.mistakes[matchingMistake(question, value)];
+  return link || routes.default;
 }
 
 function addSolutionSteps(card) {
@@ -216,6 +230,14 @@ if (typeof document !== 'undefined') {
         feedbackStates.set(c.id, 'checked');
         feedback.textContent = answerFeedback(grading[c.id], raw);
         feedback.dataset.correct = String(result.correct);
+        const review = reviewLink(grading[c.id], raw);
+        if (review) {
+          const link = document.createElement('a');
+          link.className = 'answer-review-link';
+          link.href = review.href;
+          link.textContent = review.label + ' →';
+          feedback.append(link);
+        }
         updateDashboard();
         // Keep the current question visible so feedback does not disappear under a state filter.
       });

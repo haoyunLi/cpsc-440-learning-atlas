@@ -7,7 +7,7 @@ import { mountCLT } from './clt.mjs';
 import { mountBinomial, chapterProbabilityLabel as binomialProbabilityLabel, binomialTailSummary as summarizeBinomialTail } from './binomial.mjs?v=mobile-axis-1';
 import { mountFactorial } from './factorial.mjs?v=simple-effect-arrows-1';
 import { mountPaired } from './paired.mjs?v=readout-1';
-import { mountAnova } from './anova.mjs?v=point-trace-1';
+import { mountAnova } from './anova.mjs?v=learning-route-1';
 import { mountRegression } from './regression.mjs?v=variance-parts-1';
 import { equationHTML } from './formulas.mjs';
 const readingChapterIds = ['01', '04', '05', '06', '07', '08', '09', '14', '15', '11'];
@@ -310,7 +310,20 @@ function labRegression(el){mountRegression(el)}
 const builders={summary:labSummary,probability:labProbability,inference:labInference,paired:labPaired,variance:labVariance,anova:labAnova,multiple:labMultiple,factorial:labFactorial,design:labDesign,regression:labRegression};
 if (typeof document !== 'undefined') {
 for(const host of document.querySelectorAll('[data-continuity]')) labContinuity(host);
-for(const host of document.querySelectorAll('[data-lab]')){const kind=host.dataset.lab,[title,intro]=instructions[kind];host.innerHTML=`<h2>${title}</h2><p class="intro">${intro}</p><div class="lab-body"></div>`;builders[kind]($('.lab-body',host))}
+for (const host of document.querySelectorAll('[data-lab]')) {
+  const kind = host.dataset.lab, [title, intro] = instructions[kind];
+  const task = $('[data-lab-task]', host);
+  host.innerHTML = `<h2>${title}</h2><p class="intro">${intro}</p><div class="lab-body"></div>`;
+  const body = $('.lab-body', host);
+  if (task) body.before(task);
+  builders[kind](body);
+  const route = host.nextElementSibling;
+  if (route?.dataset.labPractice === kind) {
+    const resultSelector = {anova: '[data-anov-f-ratio]', design: '.readout', regression: '[data-reg-result]'}[kind];
+    const result = resultSelector && $(resultSelector, body);
+    if (result) result.after(route);
+  }
+}
 const sidebar = $('.sidebar details');
 if (sidebar) {
   const desktopNavigation = matchMedia('(min-width:701px)');

@@ -36,15 +36,15 @@ function mountFigure(host) {
 
   function showMarks(step) {
     const selectors = [];
-    const select = (index, focus = false) => {
+    const select = (index, mode = 'nearest') => {
       stop();
       const mark = step.marks[index];
       selectors.forEach(control => {
         control.setAttribute('aria-pressed', String(Number(control.dataset.figureMark) === index));
       });
       showCalculation(mark, (index + 1) + ' · ' + mark.title);
-      if (focus) focusCalculation();
-      else readout.scrollIntoView({ block: 'nearest' });
+      if (mode === 'focus') focusCalculation();
+      if (mode === 'nearest') readout.scrollIntoView({ block: 'nearest' });
     };
     choices.replaceChildren();
     for (const plot of plots) {
@@ -52,7 +52,7 @@ function mountFigure(host) {
       const [left, top, width, height] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
       step.marks.forEach((mark, index) => {
         const inZoom = plot.closest('.zoom-scene') !== null;
-        const pin = button(String(index + 1), () => select(index, inZoom), 'figure-pin');
+        const pin = button(String(index + 1), () => select(index, inZoom ? 'focus' : 'nearest'), 'figure-pin');
         pin.dataset.figureMark = index;
         pin.setAttribute('aria-label', (index + 1) + ' · ' + mark.title);
         pin.setAttribute('aria-pressed', 'false');
@@ -63,7 +63,7 @@ function mountFigure(host) {
       });
     }
     step.marks.forEach((mark, index) => {
-      const choice = button((index + 1) + ' · ' + mark.title, () => select(index, true));
+      const choice = button((index + 1) + ' · ' + mark.title, () => select(index, 'focus'));
       choice.dataset.figureMark = index;
       choice.setAttribute('aria-pressed', 'false');
       choices.append(choice);
@@ -77,6 +77,7 @@ function mountFigure(host) {
         focusCalculation();
       }));
     }
+    return select;
   }
 
   const stages = host.querySelector('.walk-stages');
@@ -102,12 +103,13 @@ function mountFigure(host) {
     current = Math.max(0, Math.min(steps.length - 1, index));
     const step = steps[current];
     for (const plot of plots) plot.innerHTML = step.svg;
-    showMarks(step);
+    const select = showMarks(step);
     showOverview(step);
     jumps.forEach((jump, n) => jump.setAttribute('aria-current', n === current ? 'step' : 'false'));
     previous.disabled = current === 0;
     next.disabled = current === steps.length - 1;
     host.dataset.step = current + 1;
+    return select;
   }
 
   function showOverview(step) {
@@ -141,6 +143,11 @@ function mountFigure(host) {
   }
 
   heading.tabIndex = -1;
+  const params = new URLSearchParams(location.search);
+  const reviewing = location.hash === '#' + host.id && params.has('retry');
+  const requestedStep = reviewing ? Number(params.get('step')) - 1 : 0;
+  const start = Number.isInteger(requestedStep) && steps[requestedStep] ? requestedStep : 0;
+  let select;
   if (walk) {
     const paging = document.createElement('div');
     paging.className = 'walk-paging';
@@ -167,12 +174,29 @@ function mountFigure(host) {
       new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); }).observe(host);
     }
     motion();
-    show(0);
+    select = show(start);
   } else {
-    showMarks(steps[0]);
+    select = showMarks(steps[0]);
   }
+  const point = Number(params.get('point')) - 1;
+  if (reviewing && Number.isInteger(point) && steps[start].marks[point]) select(point, 'initial');
   choices.hidden = false;
   host.querySelector('.figure-tap-hint').hidden = false;
 }
 
 for (const figure of document.querySelectorAll('[data-figure]')) mountFigure(figure);
+
+function showRetryLink() {
+  const question = new URLSearchParams(location.search).get('retry');
+  for (const nav of document.querySelectorAll('.retry-route')) {
+    const destination = nav.parentElement.id;
+    let visible = false;
+    for (const link of nav.querySelectorAll('[data-retry-question]')) {
+      link.hidden = location.hash !== '#' + destination || link.dataset.retryQuestion !== question;
+      if (!link.hidden) visible = true;
+    }
+    nav.hidden = !visible;
+  }
+}
+showRetryLink();
+window.addEventListener('hashchange', showRetryLink);

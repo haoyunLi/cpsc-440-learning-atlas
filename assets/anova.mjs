@@ -163,7 +163,7 @@ export function drawAnovaDecomposition(svg, result, selectedId = 'A1') {
 export function mountAnova(root) {
   if (root.dataset.anovaReady) return;
   root.classList.add('anov-lab');
-  root.innerHTML = `<p>九株苗分在三组，每个点是一株。先让三组中心保持原位，把第二个滑块从 1 调到 2。苗在组内散得更开时，三组的平均高度还容易区分吗？</p>
+  root.innerHTML = `<p>九株苗分在三组，图上每个点代表一株。</p>
     <div class="anov-controls"><label for="ag">让三组的中心离得更远 <output id="ag-v" data-anov-gap-value>3</output><input id="ag" data-anov-gap type="range" min="0" max="6" step="0.25" value="3"></label><label for="an">让同组的苗围绕中心散开 <output id="an-v" data-anov-noise-value>1</output><input id="an" data-anov-noise type="range" min="0.25" max="5" step="0.25" value="1"></label></div>
     <button type="button" class="secondary" data-anov-reset>恢复正文九点例子</button><p class="anov-error" data-anov-error role="alert"></p><p class="anov-note" data-anov-settings role="status"></p>
     <div data-anov-results><figure><svg data-anov-plot="main" viewBox="0 0 680 355" role="img"></svg><figcaption>绿色点是观测；棕色短线是组均值；灰色虚线是 grand mean。圈出选中 ID，细点线追踪其 residual。同组点横向错开只为辨识，不是另一个测量变量。改变滑块保持同一坐标尺度。</figcaption></figure>

@@ -599,3 +599,43 @@ html { scroll-behavior: auto; }
   .teaching-figure .figure-transcript::details-content,
   .teaching-figure .figure-transcript details::details-content { content-visibility: visible; }
 }
+
+.learning-route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 16px 24px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+.learning-route > p { flex-basis: 100%; margin: 0; }
+.learning-route > span { color: var(--muted); }
+.learning-route > a, .answer-review-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.lab-route-task {
+  margin-block: 12px 20px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--accent);
+}
+.lab-route-task b { margin-inline-end: 4px; }
+.answer-review-link {
+  display: flex;
+  width: fit-content;
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--accent);
+  text-underline-offset: .2em;
+}
+.retry-route { margin-block: 12px 16px; }
+@media (max-width: 700px) {
+  .lab-practice-route > a { flex-basis: 100%; }
+  .learning-route > a.action { justify-content: center; text-align: center; }
+}
+@media print {
+  .learning-route { display: none; }
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {gradeAnswer, answerFeedback, practiceLocation} from '../assets/learning.mjs';
+import {gradeAnswer, answerFeedback, practiceLocation, reviewLink} from '../assets/learning.mjs';
 
 const questions = JSON.parse(readFileSync(new URL('../content/practice.json', import.meta.url), 'utf8'));
 assert.ok(questions.length >= 40, 'The course bank must cover the planned problem families.');
@@ -45,4 +45,29 @@ const revealed = new URL(practiceLocation(previousLocation, {chapter:'11', mixed
 assert.equal(revealed.searchParams.get('chapter'), '11');
 assert.equal(revealed.searchParams.has('mode'), false);
 assert.equal(revealed.hash, '#p11-04');
-console.log(`${questions.length} practice records validated; grading accepts signed/scientific numbers and rejects invalid answers.`);
+const practicePage = readFileSync(new URL('../practice.html', import.meta.url), 'utf8');
+const grading = JSON.parse(practicePage.match(/id="practice-grading">([^<]+)<\/script>/)[1]);
+const linkCases = [
+  ['p08-01', '4.333', 'figure-08-worked', '1'],
+  ['p08-01', '0.077', 'figure-08-worked', '3'],
+  ['p08-09', '2', 'unbalanced-anova-worked', null],
+  ['p15-01', '16', 'figure-15-efficiency', '1'],
+  ['p15-02', '2', 'figure-15-efficiency', '2'],
+  ['p11-02', '5.273', 'figure-11-prediction', '2'],
+  ['p11-10', '0', 'figure-11-prediction', '3'],
+  ['p11-10', '3', 'figure-11-prediction', '4'],
+];
+for (const [id, raw, target, point] of linkCases) {
+  const link = reviewLink(grading[id], raw);
+  const url = new URL(link.href, new URL('../practice.html', import.meta.url));
+  assert.equal(url.hash, '#' + target, id);
+  assert.equal(url.searchParams.get('point'), point, id);
+  assert.equal(url.searchParams.get('retry'), id, id);
+  const chapter = readFileSync(url, 'utf8');
+  assert.ok(chapter.includes(`id="${target}"`), id);
+  assert.ok(chapter.includes(`data-retry-question="${id}"`), id);
+  assert.equal(reviewLink(grading[id], ''), null, id);
+  assert.equal(reviewLink(grading[id], String(grading[id].answer)), null, id);
+}
+assert.equal(reviewLink(grading['p06-04'], '100'), null);
+console.log(`${questions.length} practice records validated, including targeted review links, rounded wrong answers and invalid-answer handling.`);

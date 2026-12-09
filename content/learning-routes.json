@@ -1,0 +1,162 @@
+{
+  "08": {
+    "lab": "anova",
+    "figures": [
+      "steps-08",
+      "figure-08-worked"
+    ],
+    "challenge": "保留三组中心，只把组内散布从 1 调到 2。观察组间均方、误差均方和 F，哪一些会变？",
+    "questions": {
+      "p08-01": {
+        "label": "从九个观测算 ANOVA 的 F",
+        "review": [
+          "figure-08-worked",
+          1,
+          3,
+          "看 F 为什么用均方相除"
+        ],
+        "mistakes": [
+          [
+            "figure-08-worked",
+            1,
+            1,
+            "看组间平方和为什么要先除以自由度"
+          ],
+          [
+            "figure-08-worked",
+            1,
+            3,
+            "看 F 的分子和分母分别是谁"
+          ]
+        ]
+      },
+      "p08-09": {
+        "label": "组大小不等时用摘要算 F",
+        "review": [
+          "unbalanced-anova-worked",
+          null,
+          null,
+          "核对不等组的加权总平均与 F"
+        ]
+      }
+    }
+  },
+  "15": {
+    "lab": "design",
+    "figures": [
+      "steps-15",
+      "figure-15-efficiency"
+    ],
+    "challenge": "把光照梯度从 5 调到 0，再调大。对照同一份数据保留和省略区组时的误差均方，看看两种分母怎样变化。",
+    "questions": {
+      "p15-02": {
+        "label": "省略区组后重算 F",
+        "review": [
+          "figure-15-efficiency",
+          1,
+          2,
+          "看省略区组后怎样重算 F"
+        ],
+        "mistakes": [
+          [
+            "figure-15-efficiency",
+            1,
+            2,
+            "看区组平方和怎样进入新的误差项"
+          ],
+          [
+            "figure-15-efficiency",
+            1,
+            2,
+            "看省略区组后为什么也要重算误差自由度"
+          ]
+        ]
+      },
+      "p15-01": {
+        "label": "完整区组的误差自由度",
+        "review": [
+          "figure-15-efficiency",
+          1,
+          1,
+          "看完整区组要扣掉哪些自由度"
+        ],
+        "mistakes": [
+          [
+            "figure-15-efficiency",
+            1,
+            1,
+            "看区组用掉的自由度"
+          ],
+          [
+            "figure-15-efficiency",
+            1,
+            1,
+            "看总自由度怎样分给处理、区组和误差"
+          ]
+        ]
+      }
+    }
+  },
+  "11": {
+    "lab": "regression",
+    "figures": [
+      "steps-11",
+      "figure-11-prediction"
+    ],
+    "challenge": "保持五段路的数据不动，在预测位置 4 比较均值 CI 和个体 PI，再点边界 7，观察两种区间如何变宽。",
+    "questions": {
+      "p11-02": {
+        "label": "求单个新观测的预测区间",
+        "review": [
+          "figure-11-prediction",
+          1,
+          2,
+          "看预测区间的标准误和 t 临界值"
+        ],
+        "mistakes": [
+          [
+            "figure-11-prediction",
+            1,
+            2,
+            "看个体预测为什么要多加一份误差方差"
+          ],
+          [
+            "figure-11-prediction",
+            1,
+            2,
+            "看为什么用 t₀.₉₇₅,₃ 而不是 1.96"
+          ]
+        ]
+      },
+      "p11-10": {
+        "label": "离开中心后判断该用哪种区间",
+        "review": [
+          "prediction",
+          null,
+          null,
+          "核对预测位置与两种区间的用途"
+        ],
+        "options": {
+          "0": [
+            "figure-11-prediction",
+            1,
+            3,
+            "看离开中心时标准误怎样变大"
+          ],
+          "1": [
+            "figure-11-prediction",
+            1,
+            2,
+            "看为什么用 PI 判断单个新值"
+          ],
+          "3": [
+            "figure-11-prediction",
+            1,
+            4,
+            "看预测区间的解释与模型条件"
+          ]
+        }
+      }
+    }
+  }
+}
